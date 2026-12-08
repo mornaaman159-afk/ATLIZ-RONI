@@ -1,0 +1,15 @@
+{
+  "name": "אטליז רוני — ניהול הזמנות וליקוט",
+  "short_name": "אטליז רוני KDS",
+  "start_url": "/kds.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F5F7",
+  "theme_color": "#14171A",
+  "dir": "rtl",
+  "lang": "he",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

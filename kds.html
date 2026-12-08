@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="אטליז רוני" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>אטליז רוני — ניהול הזמנות, ליקוט ומלאי</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@500;600;700&display=swap');
+
+    :root {
+      --wolt-blue: #009DE0;
+      --wolt-blue-dark: #0082BA;
+      --wolt-bg: #F6F7F8;
+      --wolt-green: #1EC92E;
+      --wolt-green-dark: #16A34A;
+      --roni-crimson: #8B1E24;
+      --roni-gold: #D4AF37;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Heebo', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #E5E7EB;
+      color: #202125;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--wolt-bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+    }
+
+    @media (max-width: 480px) {
+      body { background-color: var(--wolt-bg); }
+      .app-shell { max-width: 100%; box-shadow: none; }
+    }
+
+    .order-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.045);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      transition: transform 0.12s ease;
+    }
+
+    .order-card.urgent-new {
+      border: 2px solid #009DE0;
+      box-shadow: 0 4px 18px rgba(0, 157, 224, 0.16);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border-top: 1px solid #EAECEF;
+      z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (max-width: 480px) {
+      .bottom-nav { max-width: 100%; }
+    }
+
+    .nav-item {
+      color: #6B7280;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--wolt-blue);
+    }
+
+    .pulse-ring {
+      animation: pulseRing 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(0, 157, 224, 0.5); }
+      70% { box-shadow: 0 0 0 10px rgba(0, 157, 224, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 157, 224, 0); }
+    }
+
+    .siren-pulse {
+      animation: sirenBlink 1.1s ease-in-out infinite;
+    }
+
+    @keyframes sirenBlink {
+      0%, 100% { background-color: #DC2626; }
+      50% { background-color: #B91C1C; }
+    }
+
+    .toast-enter {
+      animation: slideDownFade 0.2s ease-out forwards;
+    }
+
+    @keyframes slideDownFade {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .sheet-up {
+      animation: sheetSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(28px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .keypad-btn {
+      user-select: none;
+      transition: transform 0.08s ease, background-color 0.1s ease;
+    }
+    .keypad-btn:active {
+      transform: scale(0.95);
+      background-color: #E5E7EB;
+    }
+
+    .stock-switch {
+      width: 48px;
+      height: 28px;
+      border-radius: 9999px;
+      position: relative;
+      transition: background-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .stock-switch-knob {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      position: absolute;
+      top: 3px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #stickerPrintArea, #stickerPrintArea * { visibility: visible; }
+      #stickerPrintArea {
+        position: fixed;
+        inset: 0;
+        width: 80mm;
+        margin: 0 auto;
+        border: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[92%] max-w-[400px] pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Urgent Incoming Order Siren Bar (Only visible when new unaccepted orders exist) -->
+    <div id="urgentSirenBar" class="hidden siren-pulse text-white px-4 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+      <button id="jumpToNewBtn" type="button" class="flex items-center gap-2.5 text-right flex-1">
+        <i data-lucide="bell-ring" class="w-5 h-5 shrink-0"></i>
+        <div>
+          <p id="urgentSirenText" class="text-[13.5px] font-extrabold leading-tight">הזמנה חדשה ממתינה לאישור!</p>
+          <p class="text-[11.5px] text-white/90">לחץ למעבר מהיר ואישור</p>
+        </div>
+      </button>
+      <button id="muteSirenBtn" type="button" class="bg-white/20 hover:bg-white/30 text-white text-[12px] font-bold px-3 py-1.5 rounded-lg shrink-0 transition">
+        השתק
+      </button>
+    </div>
+
+    <!-- Exact Wolt Picker Sticky White Header -->
+    <header class="bg-white sticky top-0 z-30 border-b border-[#F0F1F3] px-4 py-3.5">
+      <div class="flex items-center justify-between">
+        <!-- Right in RTL: Hamburger Menu (3 lines) + Big Wolt Title -->
+        <div class="flex items-center gap-3.5">
+          <button id="openDrawerBtn" type="button" aria-label="תפריט ומלאי" class="w-10 h-10 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#202125] transition relative">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+            <span id="menuOutStockDot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#EF4444] ring-2 ring-white"></span>
+          </button>
+          <h1 id="headerTitle" class="text-[23px] font-extrabold text-[#202125] tracking-tight leading-none">הזמנות בליקוט</h1>
+        </div>
+
+        <!-- Left in RTL: Exact Wolt Store Status Pill [● 🏠] -->
+        <button id="storeStatusBtn" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] transition" title="סטטוס חנות">
+          <span id="storeStatusDot" class="w-3 h-3 rounded-full bg-[#1EC92E] inline-block"></span>
+          <i data-lucide="store" class="w-4 h-4 text-[#202125]"></i>
+        </button>
+      </div>
+
+      <!-- Exact Wolt Sub-Toggle Pill inside "מוכן" tab -->
+      <div id="readySubTabs" class="hidden mt-3.5 bg-[#EAECEF] p-1 rounded-full grid grid-cols-2 gap-1">
+        <button id="subTabReady" type="button" class="py-2 rounded-full text-[14.5px] font-bold transition bg-white text-[#202125] shadow-xs">
+          מוכן (<span id="countReadyOnly">0</span>)
+        </button>
+        <button id="subTabDelivery" type="button" class="py-2 rounded-full text-[14.5px] font-bold transition text-[#4B5563]">
+          במשלוח (<span id="countDeliveryOnly">0</span>)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main id="ordersContainer" class="flex-1 px-4 pt-4 pb-24 flex flex-col gap-3.5"></main>
+
+    <!-- Exact 3-Tab Wolt Picker Bottom Navigation -->
+    <nav class="bottom-nav">
+      <div class="grid grid-cols-3 h-[68px]">
+        <!-- Rightmost in RTL: הזמנות חדשות -->
+        <button data-tab="new" type="button" class="nav-item flex flex-col items-center justify-center gap-1 relative">
+          <div class="relative">
+            <i data-lucide="sparkles" class="w-6 h-6"></i>
+            <span id="badgeNew" class="hidden absolute -top-1.5 -left-2.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#DC2626] text-white text-[11px] font-extrabold flex items-center justify-center">0</span>
+          </div>
+          <span class="text-[12px] font-semibold">הזמנות חדשות</span>
+        </button>
+
+        <!-- Center: הזמנות בליקוט -->
+        <button data-tab="picking" type="button" class="nav-item active flex flex-col items-center justify-center gap-1 relative">
+          <div class="relative">
+            <i data-lucide="layers" class="w-6 h-6"></i>
+            <span id="badgePicking" class="hidden absolute -top-1.5 -left-2.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#009DE0] text-white text-[11px] font-extrabold flex items-center justify-center">0</span>
+          </div>
+          <span class="text-[12px] font-semibold">הזמנות בליקוט</span>
+        </button>
+
+        <!-- Leftmost in RTL: מוכן -->
+        <button data-tab="ready" type="button" class="nav-item flex flex-col items-center justify-center gap-1 relative">
+          <div class="relative">
+            <i data-lucide="check-check" class="w-6 h-6"></i>
+            <span id="badgeReady" class="hidden absolute -top-1.5 -left-2.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#16A34A] text-white text-[11px] font-extrabold flex items-center justify-center">0</span>
+          </div>
+          <span class="text-[12px] font-semibold">מוכן</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- FULL-SCREEN WOLT-STYLE CATALOG / STOCK MANAGER (ניהול מוצרים ומלאי ב-3 קווים) -->
+    <div id="catalogModal" class="hidden fixed inset-0 bg-[#F6F7F8] z-50 flex flex-col max-w-[440px] mx-auto shadow-2xl">
+      <div class="bg-white border-b border-[#EAECEF] px-4 pt-3.5 pb-3 shrink-0">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button id="closeCatalogBtn" type="button" aria-label="חזרה" class="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#202125]">
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+            <div>
+              <h2 class="text-[19px] font-extrabold text-[#202125] leading-tight">ניהול מלאי מוצרים</h2>
+              <p id="catalogSummaryLine" class="text-[12px] text-[#6B7280] font-semibold">הורדה והחזרה למלאי באתר</p>
+            </div>
+          </div>
+          <button id="restoreAllStockBtn" type="button" class="text-[12px] font-bold text-[#009DE0] bg-[#E8F7FE] hover:bg-[#D5F0FC] px-3 py-1.5 rounded-lg transition">
+            החזר הכל
+          </button>
+        </div>
+
+        <div class="mt-3 relative">
+          <i data-lucide="search" class="w-4 h-4 text-[#9CA3AF] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="catalogSearchInput" type="text" placeholder="חפש מוצר (אנטריקוט, סינטה, עוף, קבב...)" class="w-full bg-[#F3F5F7] border border-[#E5E7EB] focus:border-[#009DE0] focus:bg-white rounded-xl pr-10 pl-3 py-2.5 text-[14px] font-medium outline-none transition" />
+        </div>
+
+        <div id="catalogCategoryBar" class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <div id="catalogListContainer" class="flex-1 overflow-y-auto px-4 py-3 space-y-2.5 pb-8"></div>
+    </div>
+
+    <!-- WOLT-STYLE DEDICATED WEIGHING SHEET (תבנית ליקוט ושקילה 0.005 ק״ג + אזל מהמלאי) -->
+    <div id="weighModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
+      <div class="sheet-up bg-white w-full max-w-[440px] rounded-t-3xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+        <div class="px-5 pt-3 pb-3 border-b border-[#EAECEF]">
+          <div class="w-10 h-1.5 bg-[#D1D5DB] rounded-full mx-auto mb-3"></div>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="weighOrderNum" class="text-[12px] font-black bg-[#F3F4F6] text-[#202125] px-2 py-0.5 rounded-md">#491</span>
+                <span id="weighItemBadge" class="text-[12px] font-extrabold bg-[#8B1E24] text-white px-2.5 py-0.5 rounded-md">סטייק 1 • 300 גרם</span>
+              </div>
+              <h3 id="weighItemName" class="text-[19px] font-black text-[#202125] mt-1.5 leading-tight">אנטריקוט מיושן פרימיום</h3>
+              <p id="weighOrderedInfo" class="text-[12.5px] text-[#6B7280] font-semibold mt-0.5">הוזמן: 0.300 ק״ג • 219 ₪/ק״ג</p>
+            </div>
+            <button id="closeWeighModalBtn" type="button" aria-label="סגור" class="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#202125] shrink-0">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="px-5 py-3.5 bg-[#F8FAFC] border-b border-[#EAECEF]">
+          <div class="flex items-center justify-between gap-3">
+            <button id="weighMinus5g" type="button" class="keypad-btn w-16 h-16 rounded-2xl bg-white border-2 border-[#D1D5DB] flex flex-col items-center justify-center shadow-xs">
+              <span class="text-[22px] font-black leading-none text-[#202125]">−</span>
+              <span class="text-[11px] font-bold text-[#6B7280] mt-0.5">0.005</span>
+            </button>
+
+            <div class="flex-1 text-center">
+              <div class="flex items-baseline justify-center gap-1.5" dir="ltr">
+                <span id="weighBigKg" class="text-[38px] font-black tracking-tight text-[#202125] leading-none">0.315</span>
+                <span class="text-[15px] font-bold text-[#6B7280]">ק״ג</span>
+              </div>
+              <div class="mt-1 flex items-center justify-center gap-2 text-[13.5px] font-bold">
+                <span id="weighGramsLabel" class="text-[#4B5563]">315 גרם</span>
+                <span class="text-[#D1D5DB]">•</span>
+                <span id="weighLivePrice" class="text-[#009DE0] font-black">68.99 ₪</span>
+              </div>
+            </div>
+
+            <button id="weighPlus5g" type="button" class="keypad-btn w-16 h-16 rounded-2xl bg-white border-2 border-[#009DE0] flex flex-col items-center justify-center shadow-xs">
+              <span class="text-[22px] font-black leading-none text-[#009DE0]">+</span>
+              <span class="text-[11px] font-bold text-[#009DE0] mt-0.5">0.005</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 mt-2.5" dir="ltr">
+            <button data-nudge="-0.050" type="button" class="keypad-btn py-1.5 rounded-xl bg-white border border-[#E2E5E9] text-[12.5px] font-extrabold text-[#4B5563]">-0.050</button>
+            <button data-nudge="-0.010" type="button" class="keypad-btn py-1.5 rounded-xl bg-white border border-[#E2E5E9] text-[12.5px] font-extrabold text-[#4B5563]">-0.010</button>
+            <button data-nudge="0.010" type="button" class="keypad-btn py-1.5 rounded-xl bg-white border border-[#E2E5E9] text-[12.5px] font-extrabold text-[#009DE0]">+0.010</button>
+            <button data-nudge="0.050" type="button" class="keypad-btn py-1.5 rounded-xl bg-white border border-[#E2E5E9] text-[12.5px] font-extrabold text-[#009DE0]">+0.050</button>
+          </div>
+
+          <div id="weighJ5Status" class="mt-2 text-center text-[12px] font-bold py-1.5 px-3 rounded-xl bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]">
+            בתוך טווח ה-J5 המאושר
+          </div>
+        </div>
+
+        <div class="px-5 pt-2.5 pb-2 bg-white">
+          <div class="grid grid-cols-3 gap-1.5" dir="ltr">
+            <button data-key="1" type="button" class="keypad-btn h-10 rounded-xl bg-[#F3F5F7] font-extrabold text-[18px] text-[#202125]">1</button>
+            <button data-key="2" type="button" class="keypad-btn h-10 rounded-xl bg-[#F3F5F7] font-extrabold text-[18px] text-[#202125]">2</button>
+            <button data-key="3" type="button" class="keypad-btn h-10 rounded-xl bg-[#F3F5F7] font-extrabold text-[18px] text-[#202125]">3</button>
+            <button data-key="4" type="button" class="keypad-btn h-10 rounded-xl bg-[#F3F5F7] font-extrabold text-[18px] text-[#202125]">4</button>
+            <button data-key="5" type="button" class="keypad-btn h-10 rounded-xl bg-[#F3F5F7] font-extrabold text-[18px] text-[#202125]">5</button>
+            <button data-key="6" type="button" class="keypad-btn h-10 rounded-xl bg-[#F3F5F7] font-extrabold text-[18px] text-[#202125]">6</button>
+            <button data-key="7" type="button" class="keypad-btn h-10 rounded-xl bg-[#F3F5F7] font-extrabold text-[18px] text-[#202125]">7</button>
+            <button data-key="8" type="button" class="keypad-btn h-10 rounded-xl bg-[#F3F5F7] font-extrabold text-[18px] text-[#202125]">8</button>
+            <button data-key="9" type="button" class="keypad-btn h-10 rounded-xl bg-[#F3F5F7] font-extrabold text-[18px] text-[#202125]">9</button>
+            <button data-key="." type="button" class="keypad-btn h-10 rounded-xl bg-[#EAECEF] font-black text-[22px] text-[#202125]">.</button>
+            <button data-key="0" type="button" class="keypad-btn h-10 rounded-xl bg-[#F3F5F7] font-extrabold text-[18px] text-[#202125]">0</button>
+            <button data-key="back" type="button" aria-label="מחק" class="keypad-btn h-10 rounded-xl bg-[#EAECEF] font-bold text-[15px] text-[#202125] flex items-center justify-center">
+              <i data-lucide="delete" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="px-5 pt-1.5 pb-4 bg-white space-y-2">
+          <button id="confirmWeighBtn" type="button" class="w-full py-3.5 rounded-2xl bg-[#1EC92E] hover:bg-[#16A34A] text-white font-black text-[15.5px] shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            <span id="confirmWeighLabel">אשר משקל</span>
+          </button>
+          <button id="markItemOutOfStockBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] font-extrabold text-[13px] border border-[#FECACA] transition flex items-center justify-center gap-1.5">
+            <i data-lucide="ban" class="w-4 h-4"></i>
+            אזל מהמלאי — הסר מההזמנה וכבה באתר
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- THERMAL BAG STICKER MODAL -->
+    <div id="stickerModal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-end sm:items-center justify-center p-4">
+      <div class="sheet-up bg-white w-full max-w-[380px] rounded-2xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-[17px] font-black text-[#202125] flex items-center gap-2">
+            <i data-lucide="printer" class="w-5 h-5 text-[#009DE0]"></i>
+            מדבקת קצבייה לשקית
+          </h3>
+          <button id="closeStickerModalBtn" type="button" class="p-1.5 rounded-full hover:bg-[#F3F4F6]">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div id="stickerPrintArea" class="bg-white border-2 border-dashed border-[#202125] rounded-xl p-4 text-right font-mono text-[#202125] space-y-2">
+          <div class="text-center border-b-2 border-[#202125] pb-2">
+            <p class="text-[17px] font-black">בס״ד • אטליז רוני</p>
+            <p class="text-[11px] font-bold">כצנלסון 139, גבעתיים • טרי בכל יום</p>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span id="stickerOrderNum" class="text-[26px] font-black">#489</span>
+            <span id="stickerDeliveryBadge" class="text-[12px] font-black border border-[#202125] px-2 py-0.5 rounded">חלוקה 17:00–20:00</span>
+          </div>
+          <p id="stickerCustomer" class="text-[16px] font-black">ארז ד. • 050-6881209</p>
+          <p id="stickerAddress" class="text-[12.5px] font-bold">ויצמן 22, גבעתיים</p>
+          <div id="stickerItemsList" class="border-t border-b border-[#202125] py-2 text-[12px] space-y-1"></div>
+          <div class="flex items-center justify-between font-black text-[15px]">
+            <span>סה״כ חויב (J5):</span>
+            <span id="stickerTotal">0.00 ₪</span>
+          </div>
+        </div>
+
+        <button id="printStickerNowBtn" type="button" class="mt-4 w-full py-3.5 rounded-xl bg-[#202125] hover:bg-black text-white font-black text-[15px] flex items-center justify-center gap-2 transition">
+          <i data-lucide="printer" class="w-5 h-5"></i>
+          הדפס מדבקה
+        </button>
+      </div>
+    </div>
+
+    <!-- Slide-over 3-Lines Menu Drawer (Exact Wolt Style) -->
+    <div id="drawerOverlay" class="hidden fixed inset-0 bg-black/45 z-50 transition-opacity">
+      <div id="drawerPanel" class="w-[86%] max-w-[340px] h-full bg-white shadow-2xl mr-auto flex flex-col p-5 overflow-y-auto">
+        <div class="flex items-center justify-between pb-4 border-b border-[#EAECEF]">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-[#8B1E24] border-2 border-[#D4AF37] flex items-center justify-center text-[#F5D78E] font-black text-[15px]">
+              רוני
+            </div>
+            <div>
+              <h2 class="font-black text-[17px] text-[#202125]">אטליז רוני</h2>
+              <p class="text-[12px] text-[#6B7280]">כצנלסון 139, גבעתיים • מאז 1970</p>
+            </div>
+          </div>
+          <button id="closeDrawerBtn" type="button" class="p-2 rounded-full hover:bg-[#F3F4F6]">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 my-4">
+          <div class="bg-[#F6F7F8] rounded-xl p-3">
+            <p class="text-[12px] text-[#6B7280] font-medium">הזמנות היום</p>
+            <p id="statTotalOrders" class="text-[22px] font-black text-[#202125] mt-0.5">0</p>
+          </div>
+          <div class="bg-[#F6F7F8] rounded-xl p-3">
+            <p class="text-[12px] text-[#6B7280] font-medium">מחזור פעיל</p>
+            <p id="statTotalRevenue" class="text-[22px] font-black text-[#16A34A] mt-0.5">0 ₪</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2.5 flex-1">
+          <!-- Product Stock Manager (Top Item like Wolt) -->
+          <button id="drawerOpenCatalogBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl border-2 border-[#009DE0] bg-[#F0F9FF] hover:bg-[#E0F2FE] transition">
+            <div class="flex items-center gap-3">
+              <i data-lucide="package-check" class="w-5 h-5 text-[#009DE0]"></i>
+              <div class="text-right">
+                <span class="font-black text-[15px] text-[#0369A1] block leading-tight">ניהול מלאי מוצרים</span>
+                <span id="drawerStockCountLabel" class="text-[11.5px] font-bold text-[#0284C7]">הורדה והחזרה למלאי באתר</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-left" class="w-5 h-5 text-[#009DE0]"></i>
+          </button>
+
+          <button id="drawerToggleStoreBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-[#EAECEF] hover:bg-[#F9FAFB] transition">
+            <div class="flex items-center gap-3">
+              <span id="drawerStoreDot" class="w-3 h-3 rounded-full bg-[#1EC92E]"></span>
+              <span id="drawerStoreLabel" class="font-bold text-[14.5px]">החנות פתוחה להזמנות</span>
+            </div>
+            <span class="text-[12px] font-bold text-[#009DE0]">שנה</span>
+          </button>
+
+          <button id="drawerToggleSoundBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-[#EAECEF] hover:bg-[#F9FAFB] transition">
+            <div class="flex items-center gap-3">
+              <i data-lucide="volume-2" class="w-5 h-5 text-[#202125]"></i>
+              <span class="font-bold text-[14.5px]">צלצול חזק להזמנה חדשה</span>
+            </div>
+            <span id="drawerSoundLabel" class="text-[12px] font-bold px-2.5 py-1 rounded-full bg-[#E8F7FE] text-[#009DE0]">פעיל</span>
+          </button>
+
+          <button id="drawerSimOrderBtn" type="button" class="w-full flex items-center justify-center gap-2 p-3.5 rounded-xl bg-[#009DE0] hover:bg-[#0082BA] text-white font-extrabold text-[15px] transition mt-2 shadow-xs">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            דמה הזמנה חדשה מהאתר
+          </button>
+
+          <button id="drawerResetDemoBtn" type="button" class="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#4B5563] font-bold text-[13.5px] transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            אפס הזמנות לדוגמה
+          </button>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-[#EAECEF] text-[12px] text-[#6B7280] space-y-1">
+          <p class="font-extrabold text-[#202125]">אטליז רוני • KDS</p>
+          <p>• חלוקה לפי חלונות זמן קבועים (ללא בחירת דקות).</p>
+          <p>• סטייקים לפי יחידות ומשקל בלבד • שקילה ב-0.005 ק״ג.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Store Status Modal -->
+    <div id="statusModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full max-w-[400px] rounded-2xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-[18px] font-black text-[#202125]">סטטוס קבלת הזמנות מהאתר</h3>
+          <button id="closeStatusModalBtn" type="button" class="p-1.5 rounded-full hover:bg-[#F3F4F6]">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <p class="text-[13.5px] text-[#4B5563] mb-4">השינוי מתעדכן מיד גם באתר הלקוחות.</p>
+        <div class="flex flex-col gap-2.5">
+          <button id="setStoreOnlineBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl border-2 border-[#1EC92E] bg-[#F0FDF4] text-right">
+            <div class="flex items-center gap-3">
+              <span class="w-3.5 h-3.5 rounded-full bg-[#1EC92E]"></span>
+              <div>
+                <p class="font-extrabold text-[15px] text-[#202125]">פתוח — מקבל הזמנות</p>
+                <p class="text-[12px] text-[#4B5563]">חלונות החלוקה פתוחים באתר</p>
+              </div>
+            </div>
+            <i data-lucide="check" class="w-5 h-5 text-[#16A34A]"></i>
+          </button>
+          <button id="setStorePausedBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-[#EAECEF] hover:bg-[#FFF5F5] text-right">
+            <div class="flex items-center gap-3">
+              <span class="w-3.5 h-3.5 rounded-full bg-[#EF4444]"></span>
+              <div>
+                <p class="font-extrabold text-[15px] text-[#202125]">מושהה זמנית</p>
+                <p class="text-[12px] text-[#4B5563]">הזמנות קיימות ממשיכות, חדשות נעצרות</p>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'atliz_roni_kds_wolt_v5';
+
+      const INITIAL_CATALOG = [
+        { id: 'p1', name: 'אנטריקוט מיושן פרימיום', category: 'סטייקים', pricePerKg: 219, inStock: true },
+        { id: 'p2', name: 'סינטה מיושנת טרייה', category: 'סטייקים', pricePerKg: 189, inStock: true },
+        { id: 'p3', name: 'פילה בקר טרי', category: 'סטייקים', pricePerKg: 289, inStock: true },
+        { id: 'p4', name: 'פיקניה טרייה שלמה / סטייקים', category: 'סטייקים', pricePerKg: 159, inStock: true },
+        { id: 'p5', name: 'טומהוק מיושן על העצם', category: 'סטייקים', pricePerKg: 239, inStock: true },
+        { id: 'p6', name: 'צלעות מס׳ 2 נברסקה', category: 'בקר טרי', pricePerKg: 119, inStock: true },
+        { id: 'p7', name: 'אסאדו עם עצם טרי', category: 'בקר טרי', pricePerKg: 109, inStock: true },
+        { id: 'p8', name: 'שייטל טרי', category: 'בקר טרי', pricePerKg: 129, inStock: true },
+        { id: 'p9', name: 'בשר בקר טחון טרי', category: 'על האש וטחון', pricePerKg: 79, inStock: true },
+        { id: 'p10', name: 'קבב רוני הביתי', category: 'על האש וטחון', pricePerKg: 89, inStock: true },
+        { id: 'p11', name: 'המבורגר אנטריקוט 200 ג׳', category: 'על האש וטחון', pricePerKg: 115, inStock: true },
+        { id: 'p12', name: 'נקניקיות מרגז בעבודת יד', category: 'על האש וטחון', pricePerKg: 98, inStock: true },
+        { id: 'p13', name: 'צלעות טלה טריות', category: 'טלה', pricePerKg: 239, inStock: true },
+        { id: 'p14', name: 'שוק טלה טרייה', category: 'טלה', pricePerKg: 169, inStock: false },
+        { id: 'p15', name: 'חזה עוף טרי', category: 'עופות', pricePerKg: 59, inStock: true },
+        { id: 'p16', name: 'פרגיות טריות', category: 'עופות', pricePerKg: 84, inStock: true },
+        { id: 'p17', name: 'שוקיים עוף טרי נקי', category: 'עופות', pricePerKg: 49, inStock: true },
+        { id: 'p18', name: 'כרעיים עוף טרי', category: 'עופות', pricePerKg: 46, inStock: true }
+      ];
+
+      const INITIAL_ORDERS = [
+        {
+          id: 'ord-492',
+          number: '#492',
+          customer: 'מיכל ל.',
+          phone: '054-7218830',
+          address: 'כצנלסון 84, דירה 6, גבעתיים',
+          deliveryType: 'delivery',
+          deliveryLabel: 'משלוח אטליז',
+          deliveryWindow: 'חלוקה 17:00–20:00',
+          paymentMethod: 'אשראי 3DS • J5 (+20%)',
+          status: 'new',
+          notes: 'בבקשה לארוז כל נתח בנפרד בוואקום',
+          items: [
+            {
+              id: 'i1',
+              productId: 'p1',
+              name: 'אנטריקוט מיושן פרימיום',
+              cutBadge: '2 סטייקים • 500 גרם',
+              isSteak: true,
+              pricePerKg: 219,
+              orderedKg: 0.500,
+              actualKg: 0.500,
+              weighed: false,
+              outOfStock: false
+            },
+            {
+              id: 'i2',
+              productId: 'p9',
+              name: 'בשר בקר טחון טרי',
+              cutBadge: 'טחון גס פעם אחת',
+              isSteak: false,
+              pricePerKg: 79,
+              orderedKg: 1.000,
+              actualKg: 1.000,
+              weighed: false,
+              outOfStock: false
+            }
+          ]
+        },
+        {
+          id: 'ord-491',
+          number: '#491',
+          customer: 'יוסי כ.',
+          phone: '052-3910445',
+          address: 'איסוף עצמי מהדלפק',
+          deliveryType: 'pickup',
+          deliveryLabel: 'איסוף עצמי',
+          deliveryWindow: 'איסוף 14:00–17:00',
+          paymentMethod: 'Apple Pay • J5 (+20%)',
+          status: 'picking',
+          notes: 'מגיע עם הרכב, אתקשר כשאני בחוץ',
+          items: [
+            {
+              id: 'i4',
+              productId: 'p1',
+              name: 'אנטריקוט מיושן פרימיום',
+              cutBadge: 'סטייק 1 • 300 גרם',
+              isSteak: true,
+              pricePerKg: 219,
+              orderedKg: 0.300,
+              actualKg: 0.315,
+              weighed: true,
+              outOfStock: false
+            },
+            {
+              id: 'i5',
+              productId: 'p2',
+              name: 'סינטה מיושנת טרייה',
+              cutBadge: '2 סטייקים • 500 גרם',
+              isSteak: true,
+              pricePerKg: 189,
+              orderedKg: 0.500,
+              actualKg: 0.500,
+              weighed: false,
+              outOfStock: false
+            }
+          ]
+        },
+        {
+          id: 'ord-489',
+          number: '#489',
+          customer: 'ארז ד.',
+          phone: '050-6881209',
+          address: 'ויצמן 22, גבעתיים',
+          deliveryType: 'delivery',
+          deliveryLabel: 'משלוח אטליז',
+          deliveryWindow: 'חלוקה 17:00–20:00',
+          paymentMethod: 'חויב סופית (J5)',
+          status: 'ready',
+          notes: 'קוד לבניין 1234*',
+          items: [
+            {
+              id: 'i6',
+              productId: 'p3',
+              name: 'פילה בקר טרי',
+              cutBadge: '3 סטייקים • 900 גרם',
+              isSteak: true,
+              pricePerKg: 289,
+              orderedKg: 0.900,
+              actualKg: 0.935,
+              weighed: true,
+              outOfStock: false
+            },
+            {
+              id: 'i7',
+              productId: 'p17',
+              name: 'שוקיים עוף טרי נקי',
+              cutBadge: 'בלי עור',
+              isSteak: false,
+              pricePerKg: 49,
+              orderedKg: 2.000,
+              actualKg: 2.045,
+              weighed: true,
+              outOfStock: false
+            }
+          ]
+        },
+        {
+          id: 'ord-487',
+          number: '#487',
+          customer: 'דנה ש.',
+          phone: '053-4429180',
+          address: 'שינקין 41, גבעתיים',
+          deliveryType: 'delivery',
+          deliveryLabel: 'משלוח אטליז',
+          deliveryWindow: 'חלוקה 14:00–17:00',
+          paymentMethod: 'Bit • חויב',
+          status: 'delivery',
+          notes: 'להשאיר ליד הדלת ולשלוח הודעה',
+          items: [
+            {
+              id: 'i8',
+              productId: 'p15',
+              name: 'חזה עוף טרי',
+              cutBadge: 'פרוס לשניצלים',
+              isSteak: false,
+              pricePerKg: 59,
+              orderedKg: 1.500,
+              actualKg: 1.525,
+              weighed: true,
+              outOfStock: false
+            },
+            {
+              id: 'i9',
+              productId: 'p16',
+              name: 'פרגיות טריות',
+              cutBadge: 'חתוך לקוביות לשיפודים',
+              isSteak: false,
+              pricePerKg: 84,
+              orderedKg: 1.000,
+              actualKg: 1.030,
+              weighed: true,
+              outOfStock: false
+            }
+          ]
+        }
+      ];
+
+      const SAMPLE_INCOMING_POOL = [
+        {
+          customer: 'איתי מ.',
+          phone: '054-9023311',
+          address: 'בורוכוב 19, גבעתיים',
+          deliveryType: 'delivery',
+          deliveryLabel: 'משלוח אטליז',
+          deliveryWindow: 'חלוקה 17:00–20:00',
+          paymentMethod: 'אשראי 3DS • J5 (+20%)',
+          notes: 'תודה אלופים!',
+          items: [
+            { productId: 'p1', name: 'אנטריקוט מיושן פרימיום', cutBadge: 'סטייק 1 • 300 גרם', isSteak: true, pricePerKg: 219, orderedKg: 0.300 },
+            { productId: 'p2', name: 'סינטה מיושנת טרייה', cutBadge: '2 סטייקים • 500 גרם', isSteak: true, pricePerKg: 189, orderedKg: 0.500 },
+            { productId: 'p10', name: 'קבב רוני הביתי', cutBadge: 'מגש • 1 ק״ג', isSteak: false, pricePerKg: 89, orderedKg: 1.000 }
+          ]
+        },
+        {
+          customer: 'נועה ב.',
+          phone: '052-8817623',
+          address: 'איסוף עצמי מהדלפק',
+          deliveryType: 'pickup',
+          deliveryLabel: 'איסוף עצמי',
+          deliveryWindow: 'איסוף 14:00–17:00',
+          paymentMethod: 'Google Pay • J5 (+20%)',
+          notes: 'מגיעה אחה״צ',
+          items: [
+            { productId: 'p6', name: 'צלעות מס׳ 2 נברסקה', cutBadge: 'חתוך לקוביות לבישול', isSteak: false, pricePerKg: 119, orderedKg: 1.500 },
+            { productId: 'p18', name: 'כרעיים עוף טרי', cutBadge: 'חצוי לשוק וירך', isSteak: false, pricePerKg: 46, orderedKg: 1.500 }
+          ]
+        }
+      ];
+
+      let state = {
+        activeTab: 'picking',
+        readySubTab: 'ready',
+        storeOnline: true,
+        soundEnabled: true,
+        sirenMutedForCurrentBatch: false,
+        expandedOrderIds: {},
+        nextOrderNum: 493,
+        sampleIdx: 0,
+        catalogCategory: 'הכל',
+        catalogSearch: '',
+        catalog: [],
+        orders: []
+      };
+
+      let weighSession = { open: false, orderId: null, itemId: null, draftStr: '0.300', freshTyping: true };
+      let sirenInterval = null;
+      let audioCtx = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.orders) && Array.isArray(parsed.catalog)) {
+              state = Object.assign(state, parsed);
+              return;
+            }
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+        state.orders = JSON.parse(JSON.stringify(INITIAL_ORDERS));
+        state.catalog = JSON.parse(JSON.stringify(INITIAL_CATALOG));
+        state.expandedOrderIds = { 'ord-491': true };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function roundKg(val) {
+        return Math.max(0.005, Math.round(val * 1000) / 1000);
+      }
+
+      function formatKg(val) {
+        return val.toFixed(3);
+      }
+
+      function formatILS(amount) {
+        return `${amount.toFixed(2)} ₪`;
+      }
+
+      function playChime(type) {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          if (!audioCtx) audioCtx = new AudioContext();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          if (type === 'siren') {
+            const pattern = [
+              { f: 880, t: 0, d: 0.14 },
+              { f: 1174.66, t: 0.15, d: 0.14 },
+              { f: 1318.5, t: 0.30, d: 0.22 },
+              { f: 880, t: 0.60, d: 0.14 },
+              { f: 1174.66, t: 0.75, d: 0.14 },
+              { f: 1318.5, t: 0.90, d: 0.26 }
+            ];
+            pattern.forEach(n => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(n.f, now + n.t);
+              gain.gain.setValueAtTime(0.001, now + n.t);
+              gain.gain.exponentialRampToValueAtTime(0.32, now + n.t + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + n.t);
+              osc.stop(now + n.t + n.d + 0.02);
+            });
+          } else {
+            [523.25, 783.99].forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+              gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+              gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.09 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.22);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + idx * 0.09);
+              osc.stop(now + idx * 0.09 + 0.24);
+            });
+          }
+        } catch (e) {
+          // Ignore audio block
+        }
+      }
+
+      function syncSirenLoop() {
+        const hasNew = state.orders.some(o => o.status === 'new');
+        if (hasNew && state.soundEnabled && !state.sirenMutedForCurrentBatch) {
+          if (!sirenInterval) {
+            sirenInterval = setInterval(() => {
+              const stillNew = state.orders.some(o => o.status === 'new');
+              if (stillNew && state.soundEnabled && !state.sirenMutedForCurrentBatch) {
+                playChime('siren');
+              } else {
+                clearInterval(sirenInterval);
+                sirenInterval = null;
+              }
+            }, 4200);
+          }
+        } else {
+          if (sirenInterval) {
+            clearInterval(sirenInterval);
+            sirenInterval = null;
+          }
+        }
+      }
+
+      function showToast(message, tone) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const bg = tone === 'success'
+          ? 'bg-[#16A34A] text-white'
+          : tone === 'warn'
+            ? 'bg-[#D97706] text-white'
+            : 'bg-[#202125] text-white';
+        el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-[13.5px] font-bold flex items-center justify-between gap-2 ${bg}`;
+        el.innerHTML = `<span>${message}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 250);
+        }, 2800);
+      }
+
+      function calcOrderTotal(order, useOrdered) {
+        return order.items.reduce((sum, item) => {
+          if (item.outOfStock && !useOrdered) return sum;
+          const w = useOrdered ? item.orderedKg : item.actualKg;
+          return sum + (w * item.pricePerKg);
+        }, 0);
+      }
+
+      // --- Catalog / Stock Manager ---
+      function renderCatalog() {
+        const categories = ['הכל', 'אזל מהמלאי', 'סטייקים', 'בקר טרי', 'על האש וטחון', 'טלה', 'עופות'];
+        const outCount = state.catalog.filter(p => !p.inStock).length;
+
+        document.getElementById('catalogSummaryLine').textContent = outCount > 0
+          ? `${state.catalog.length - outCount} זמינים • ${outCount} כבויים באתר`
+          : `כל ${state.catalog.length} המוצרים זמינים באתר`;
+
+        const catBar = document.getElementById('catalogCategoryBar');
+        catBar.innerHTML = categories.map(cat => {
+          const active = state.catalogCategory === cat;
+          const badge = cat === 'אזל מהמלאי' && outCount > 0 ? ` (${outCount})` : '';
+          return `
+            <button data-cat="${cat}" type="button" class="px-3.5 py-1.5 rounded-full text-[13px] font-extrabold whitespace-nowrap transition ${active ? 'bg-[#202125] text-white' : 'bg-[#F3F4F6] text-[#4B5563] hover:bg-[#E5E7EB]'}">
+              ${cat}${badge}
+            </button>
+          `;
+        }).join('');
+
+        const q = (state.catalogSearch || '').trim();
+        const filtered = state.catalog.filter(p => {
+          if (state.catalogCategory === 'אזל מהמלאי' && p.inStock) return false;
+          if (state.catalogCategory !== 'הכל' && state.catalogCategory !== 'אזל מהמלאי' && p.category !== state.catalogCategory) return false;
+          if (q && !p.name.includes(q) && !p.category.includes(q)) return false;
+          return true;
+        });
+
+        const listEl = document.getElementById('catalogListContainer');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="text-center py-16 text-[#6B7280] font-bold">לא נמצאו מוצרים תואמים</div>`;
+        } else {
+          listEl.innerHTML = filtered.map(prod => {
+            const on = prod.inStock;
+            return `
+              <div class="bg-white rounded-2xl p-3.5 border ${on ? 'border-[#EAECEF]' : 'border-[#FECACA] bg-[#FFFBFB]'} flex items-center justify-between gap-3 shadow-xs">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#4B5563]">${prod.category}</span>
+                    ${!on ? '<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#FEE2E2] text-[#B91C1C]">אזל באתר</span>' : ''}
+                  </div>
+                  <p class="font-extrabold text-[15px] ${on ? 'text-[#202125]' : 'text-[#6B7280] line-through'} mt-1 truncate">${prod.name}</p>
+                  <p class="text-[12.5px] font-bold text-[#6B7280]">${prod.pricePerKg} ₪ / ק״ג</p>
+                </div>
+                <button data-toggle-prod="${prod.id}" type="button" aria-label="החלף מצב מלאי" class="stock-switch ${on ? 'bg-[#1EC92E]' : 'bg-[#D1D5DB]'}">
+                  <span class="stock-switch-knob" style="transform: translateX(${on ? '-3px' : '-23px'}); left: 26px;"></span>
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // --- Weighing Sheet Logic ---
+      function getWeighContext() {
+        const order = state.orders.find(o => o.id === weighSession.orderId);
+        if (!order) return null;
+        const item = order.items.find(i => i.id === weighSession.itemId);
+        if (!item) return null;
+        return { order, item };
+      }
+
+      function parseDraftKg() {
+        const parsed = parseFloat(weighSession.draftStr);
+        if (isNaN(parsed) || parsed < 0) return 0;
+        return Math.round(parsed * 1000) / 1000;
+      }
+
+      function renderWeighModal() {
+        const modal = document.getElementById('weighModal');
+        if (!weighSession.open) {
+          modal.classList.add('hidden');
+          return;
+        }
+        const ctx = getWeighContext();
+        if (!ctx) {
+          modal.classList.add('hidden');
+          return;
+        }
+        const { order, item } = ctx;
+        const kg = parseDraftKg();
+        const grams = Math.round(kg * 1000);
+        const livePrice = kg * item.pricePerKg;
+        const diffKg = kg - item.orderedKg;
+        const maxItemKg = item.orderedKg * 1.20;
+
+        document.getElementById('weighOrderNum').textContent = order.number;
+        const badgeEl = document.getElementById('weighItemBadge');
+        badgeEl.textContent = item.cutBadge;
+        badgeEl.className = item.isSteak
+          ? 'text-[12px] font-extrabold bg-[#8B1E24] text-white px-2.5 py-0.5 rounded-md'
+          : 'text-[12px] font-bold bg-[#F3F4F6] text-[#374151] px-2.5 py-0.5 rounded-md';
+
+        document.getElementById('weighItemName').textContent = item.name;
+        document.getElementById('weighOrderedInfo').textContent = `הוזמן: ${formatKg(item.orderedKg)} ק״ג • ${item.pricePerKg} ₪/ק״ג`;
+
+        document.getElementById('weighBigKg').textContent = weighSession.draftStr || '0';
+        document.getElementById('weighGramsLabel').textContent = `${grams} גרם`;
+        document.getElementById('weighLivePrice').textContent = formatILS(livePrice);
+
+        const j5El = document.getElementById('weighJ5Status');
+        const diffSign = diffKg >= 0 ? '+' : '';
+        if (kg <= 0) {
+          j5El.className = 'mt-2 text-center text-[12px] font-bold py-1.5 px-3 rounded-xl bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]';
+          j5El.textContent = 'הזן משקל גדול מ-0 כדי לאשר';
+        } else if (kg > maxItemKg + 0.001) {
+          j5El.className = 'mt-2 text-center text-[12px] font-bold py-1.5 px-3 rounded-xl bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]';
+          j5El.textContent = `שים לב: חורג מ-+20% (מקסימום מומלץ ${formatKg(maxItemKg)} ק״ג)`;
+        } else {
+          j5El.className = 'mt-2 text-center text-[12px] font-bold py-1.5 px-3 rounded-xl bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]';
+          j5El.textContent = `בתוך טווח ה-J5 המאושר (${diffSign}${diffKg.toFixed(3)} ק״ג)`;
+        }
+
+        document.getElementById('confirmWeighLabel').textContent = `אשר משקל (${formatKg(kg)} ק״ג • ${formatILS(livePrice)})`;
+        modal.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function openWeighModal(orderId, itemId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        const item = order.items.find(i => i.id === itemId);
+        if (!item) return;
+        weighSession.open = true;
+        weighSession.orderId = orderId;
+        weighSession.itemId = itemId;
+        weighSession.draftStr = formatKg(item.actualKg);
+        weighSession.freshTyping = true;
+        renderWeighModal();
+      }
+
+      function closeWeighModal() {
+        weighSession.open = false;
+        renderWeighModal();
+      }
+
+      function nudgeDraftWeight(delta) {
+        const next = roundKg(parseDraftKg() + delta);
+        weighSession.draftStr = formatKg(next);
+        weighSession.freshTyping = true;
+        renderWeighModal();
+      }
+
+      function handleKeypadPress(key) {
+        if (key === 'back') {
+          if (weighSession.freshTyping) {
+            weighSession.draftStr = '0.';
+            weighSession.freshTyping = false;
+          } else {
+            weighSession.draftStr = weighSession.draftStr.slice(0, -1);
+            if (!weighSession.draftStr) weighSession.draftStr = '0';
+          }
+          renderWeighModal();
+          return;
+        }
+        if (weighSession.freshTyping) {
+          weighSession.draftStr = key === '.' ? '0.' : key;
+          weighSession.freshTyping = false;
+          renderWeighModal();
+          return;
+        }
+        if (key === '.') {
+          if (!weighSession.draftStr.includes('.')) weighSession.draftStr += '.';
+        } else {
+          const parts = weighSession.draftStr.split('.');
+          if (parts.length === 2 && parts[1].length >= 3) return;
+          if (weighSession.draftStr === '0') weighSession.draftStr = key;
+          else if (weighSession.draftStr.length < 7) weighSession.draftStr += key;
+        }
+        renderWeighModal();
+      }
+
+      function confirmWeigh() {
+        const ctx = getWeighContext();
+        if (!ctx) return;
+        const kg = parseDraftKg();
+        if (kg <= 0) {
+          showToast('יש להזין משקל תקין', 'warn');
+          return;
+        }
+        ctx.item.actualKg = roundKg(kg);
+        ctx.item.weighed = true;
+        ctx.item.outOfStock = false;
+        saveState();
+        playChime('ok');
+
+        const nextUnweighed = ctx.order.items.find(i => !i.weighed && !i.outOfStock);
+        if (nextUnweighed) {
+          showToast(`נשמר: ${ctx.item.name} (${formatKg(ctx.item.actualKg)} ק״ג) — עובר לפריט הבא`, 'success');
+          openWeighModal(ctx.order.id, nextUnweighed.id);
+        } else {
+          closeWeighModal();
+          showToast(`כל הפריטים בהזמנה ${ctx.order.number} נשקלו!`, 'success');
+        }
+        render();
+      }
+
+      function markCurrentItemOutOfStock() {
+        const ctx = getWeighContext();
+        if (!ctx) return;
+        ctx.item.outOfStock = true;
+        ctx.item.weighed = true;
+        if (ctx.item.productId) {
+          const catProd = state.catalog.find(p => p.id === ctx.item.productId);
+          if (catProd) catProd.inStock = false;
+        }
+        saveState();
+        closeWeighModal();
+        render();
+        showToast(`${ctx.item.name} הוסר מההזמנה וכובה מהמלאי באתר`, 'warn');
+      }
+
+      // --- Thermal Sticker Modal ---
+      function openStickerModal(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        document.getElementById('stickerOrderNum').textContent = order.number;
+        document.getElementById('stickerDeliveryBadge').textContent = order.deliveryWindow;
+        document.getElementById('stickerCustomer').textContent = `${order.customer} • ${order.phone}`;
+        document.getElementById('stickerAddress').textContent = order.address;
+        const activeItems = order.items.filter(i => !i.outOfStock);
+        document.getElementById('stickerItemsList').innerHTML = activeItems.map(i => `
+          <div class="flex justify-between gap-2">
+            <span>${i.name} (${i.cutBadge})</span>
+            <span dir="ltr" class="font-bold shrink-0">${formatKg(i.actualKg)} kg</span>
+          </div>
+        `).join('');
+        document.getElementById('stickerTotal').textContent = formatILS(calcOrderTotal(order, false));
+        document.getElementById('stickerModal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // --- Simulate New Order ---
+      function simulateNewOrder() {
+        const template = SAMPLE_INCOMING_POOL[state.sampleIdx % SAMPLE_INCOMING_POOL.length];
+        state.sampleIdx += 1;
+        const num = state.nextOrderNum++;
+        const id = `ord-${num}`;
+        const newOrder = {
+          id,
+          number: `#${num}`,
+          customer: template.customer,
+          phone: template.phone,
+          address: template.address,
+          deliveryType: template.deliveryType,
+          deliveryLabel: template.deliveryLabel,
+          deliveryWindow: template.deliveryWindow,
+          paymentMethod: template.paymentMethod,
+          status: 'new',
+          notes: template.notes,
+          items: template.items.map((it, idx) => ({
+            id: `${id}-item-${idx}`,
+            productId: it.productId,
+            name: it.name,
+            cutBadge: it.cutBadge,
+            isSteak: it.isSteak,
+            pricePerKg: it.pricePerKg,
+            orderedKg: it.orderedKg,
+            actualKg: it.orderedKg,
+            weighed: false,
+            outOfStock: false
+          }))
+        };
+        state.orders.unshift(newOrder);
+        state.activeTab = 'new';
+        state.expandedOrderIds[id] = true;
+        state.sirenMutedForCurrentBatch = false;
+        saveState();
+        playChime('siren');
+        syncSirenLoop();
+        render();
+        showToast(`🔔 הזמנה חדשה ${newOrder.number} מ${newOrder.customer} נכנסה!`, 'info');
+      }
+
+      function updateStoreStatusUI() {
+        const dot = document.getElementById('storeStatusDot');
+        const drawerDot = document.getElementById('drawerStoreDot');
+        const drawerLabel = document.getElementById('drawerStoreLabel');
+        if (state.storeOnline) {
+          dot.className = 'w-3 h-3 rounded-full bg-[#1EC92E] inline-block';
+          drawerDot.className = 'w-3 h-3 rounded-full bg-[#1EC92E]';
+          drawerLabel.textContent = 'החנות פתוחה להזמנות';
+        } else {
+          dot.className = 'w-3 h-3 rounded-full bg-[#EF4444] inline-block';
+          drawerDot.className = 'w-3 h-3 rounded-full bg-[#EF4444]';
+          drawerLabel.textContent = 'קבלת הזמנות מושהית';
+        }
+      }
+
+      function renderEmptyState(tab, subTab) {
+        let title = 'אין הזמנות שנמצאות בהכנה כרגע';
+        let subtitle = 'הזמנות שאושרו יופיעו כאן באופן אוטומטי';
+        if (tab === 'new') {
+          title = 'אין הזמנות חדשות כרגע';
+          subtitle = 'הזמנות חדשות מהאתר יופיעו כאן עם צלצול';
+        } else if (tab === 'ready' && subTab === 'ready') {
+          title = 'אין הזמנות מוכנות כרגע';
+          subtitle = 'הזמנות שסיימתם ללקט ולשקול יופיעו כאן';
+        } else if (tab === 'ready' && subTab === 'delivery') {
+          title = 'אין הזמנות במשלוח כרגע';
+          subtitle = 'הזמנות שיצאו עם השליח יופיעו כאן';
+        }
+        return `
+          <div class="flex-1 flex flex-col items-center justify-center text-center py-24 px-6">
+            <p class="text-[17px] font-bold text-[#202125]">${title}</p>
+            <p class="text-[14px] text-[#6B7280] mt-1.5">${subtitle}</p>
+          </div>
+        `;
+      }
+
+      function renderStatusCircle(order) {
+        if (order.status === 'new') {
+          return `
+            <div class="w-12 h-12 rounded-full bg-[#009DE0] text-white flex items-center justify-center shrink-0 pulse-ring">
+              <i data-lucide="bell-ring" class="w-6 h-6"></i>
+            </div>
+          `;
+        }
+        if (order.status === 'picking') {
+          const doneCount = order.items.filter(i => i.weighed || i.outOfStock).length;
+          const totalCount = order.items.length;
+          const allDone = doneCount === totalCount;
+          return `
+            <div class="w-12 h-12 rounded-full ${allDone ? 'bg-[#1EC92E]' : 'bg-[#FFF7ED] border-2 border-[#F59E0B]'} flex flex-col items-center justify-center shrink-0">
+              ${allDone
+                ? '<i data-lucide="check" class="w-7 h-7 text-white stroke-[3]"></i>'
+                : `<span class="text-[13px] font-black text-[#B45309] leading-none">${doneCount}/${totalCount}</span><span class="text-[9.5px] font-bold text-[#B45309] mt-0.5">נשקל</span>`
+              }
+            </div>
+          `;
+        }
+        if (order.status === 'ready') {
+          return `
+            <div class="w-12 h-12 rounded-full bg-[#1EC92E] text-white flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-7 h-7 stroke-[3]"></i>
+            </div>
+          `;
+        }
+        return `
+          <div class="w-12 h-12 rounded-full bg-[#E8F7FE] text-[#009DE0] flex items-center justify-center shrink-0">
+            <i data-lucide="bike" class="w-6 h-6"></i>
+          </div>
+        `;
+      }
+
+      function renderOrderCard(order) {
+        const isExpanded = !!state.expandedOrderIds[order.id];
+        const total = calcOrderTotal(order, false);
+        const orderedTotal = calcOrderTotal(order, true);
+        const j5MaxHold = orderedTotal * 1.20;
+        const exceedsJ5 = total > j5MaxHold + 0.01;
+        const diff = total - orderedTotal;
+        const weighedCount = order.items.filter(i => i.weighed || i.outOfStock).length;
+        const deliveryIcon = order.deliveryType === 'pickup' ? 'shopping-bag' : 'bike';
+
+        let itemsHtml = '';
+        if (isExpanded) {
+          const rows = order.items.map(item => {
+            const lineTotal = item.outOfStock ? 0 : item.actualKg * item.pricePerKg;
+            const isPicking = order.status === 'picking';
+            const badgeStyle = item.isSteak
+              ? 'bg-[#8B1E24] text-white font-extrabold'
+              : 'bg-[#F3F4F6] text-[#374151] font-bold';
+
+            return `
+              <div ${isPicking ? `data-action="open-weigh" data-order-id="${order.id}" data-item-id="${item.id}"` : ''} class="py-3 border-b border-[#F0F1F3] last:border-b-0 ${isPicking ? 'cursor-pointer hover:bg-[#F8FAFC] -mx-2 px-2 rounded-xl transition' : ''} ${item.outOfStock ? 'opacity-65' : ''}">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-1.5">
+                      ${item.outOfStock
+                        ? '<span class="px-2 py-0.5 rounded bg-[#FEE2E2] text-[#B91C1C] text-[11px] font-extrabold shrink-0">אזל והוסר</span>'
+                        : (isPicking && item.weighed ? '<span class="w-5 h-5 rounded-full bg-[#1EC92E] text-white inline-flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i></span>' : '')
+                      }
+                      <p class="font-extrabold text-[15px] ${item.outOfStock ? 'line-through text-[#6B7280]' : 'text-[#202125]'} leading-snug">${item.name}</p>
+                    </div>
+                    <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <span class="text-[12.5px] px-2.5 py-0.5 rounded-md ${badgeStyle}">
+                        ${item.cutBadge}
+                      </span>
+                      <span class="text-[12px] text-[#6B7280] font-medium">
+                        (${item.pricePerKg} ₪/ק״ג)
+                      </span>
+                    </div>
+                  </div>
+                  <div class="text-left shrink-0">
+                    <p class="font-black text-[15px] text-[#202125]">${formatILS(lineTotal)}</p>
+                    ${isPicking ? `
+                      <button data-action="open-weigh" data-order-id="${order.id}" data-item-id="${item.id}" type="button" class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-extrabold text-[13px] border transition ${item.outOfStock ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]' : (item.weighed ? 'bg-[#F0FDF4] border-[#86EFAC] text-[#15803D]' : 'bg-[#E8F7FE] border-[#7DD3FC] text-[#0369A1]')}">
+                        <i data-lucide="scale" class="w-3.5 h-3.5"></i>
+                        <span dir="ltr">${item.outOfStock ? '0.000' : formatKg(item.actualKg)}</span>
+                        <span>ק״ג</span>
+                      </button>
+                    ` : `
+                      <p class="text-[12px] text-[#6B7280] font-semibold" dir="ltr">${item.outOfStock ? 'הוסר' : formatKg(item.actualKg) + ' ק״ג'}</p>
+                    `}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          let actionButtons = '';
+          if (order.status === 'new') {
+            actionButtons = `
+              <div class="flex gap-2 mt-3.5">
+                <button data-action="accept-order" data-order-id="${order.id}" type="button" class="flex-1 py-3.5 rounded-xl bg-[#009DE0] hover:bg-[#0082BA] text-white font-black text-[15.5px] transition shadow-sm">
+                  אשר והעבר לליקוט
+                </button>
+                <button data-action="reject-order" data-order-id="${order.id}" type="button" class="px-4 py-3.5 rounded-xl bg-[#FEE2E2] hover:bg-[#FECACA] text-[#B91C1C] font-extrabold text-[14px] transition">
+                  דחה
+                </button>
+              </div>
+            `;
+          } else if (order.status === 'picking') {
+            const allWeighed = weighedCount === order.items.length;
+            actionButtons = `
+              <div class="mt-3.5 space-y-2">
+                <div class="text-[12px] font-bold px-3 py-2 rounded-xl flex items-center justify-between ${exceedsJ5 ? 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]' : 'bg-[#F0F9FF] text-[#0369A1] border border-[#BAE6FD]'}">
+                  <span>מסגרת J5 (+20%): עד ${formatILS(j5MaxHold)}</span>
+                  <span>${diff >= 0 ? '+' : ''}${formatILS(diff)}</span>
+                </div>
+                <button data-action="finish-picking" data-order-id="${order.id}" type="button" class="w-full py-3.5 rounded-xl ${allWeighed ? 'bg-[#1EC92E] hover:bg-[#16A34A]' : 'bg-[#009DE0] hover:bg-[#0082BA]'} text-white font-black text-[15.5px] transition shadow-sm">
+                  סיים ליקוט וחייב סופית (${formatILS(total)})
+                </button>
+              </div>
+            `;
+          } else if (order.status === 'ready') {
+            const btnLabel = order.deliveryType === 'pickup' ? 'נמסר ללקוח בדלפק ✓' : 'השליח אסף — העבר למשלוח';
+            actionButtons = `
+              <div class="flex flex-col gap-2 mt-3.5">
+                <button data-action="dispatch-order" data-order-id="${order.id}" type="button" class="w-full py-3.5 rounded-xl bg-[#009DE0] hover:bg-[#0082BA] text-white font-black text-[15.5px] transition shadow-sm">
+                  ${btnLabel}
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button data-action="print-sticker" data-order-id="${order.id}" type="button" class="py-2.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#202125] font-extrabold text-[13px] transition flex items-center justify-center gap-1.5 border border-[#D1D5DB]">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    הדפס מדבקה
+                  </button>
+                  <button data-action="whatsapp-customer" data-order-id="${order.id}" type="button" class="py-2.5 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#047857] font-extrabold text-[13px] transition flex items-center justify-center gap-1.5 border border-[#A7F3D0]">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    וואטסאפ ללקוח
+                  </button>
+                </div>
+              </div>
+            `;
+          } else if (order.status === 'delivery') {
+            actionButtons = `
+              <div class="flex gap-2 mt-3.5">
+                <button data-action="complete-delivery" data-order-id="${order.id}" type="button" class="flex-1 py-3.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-[15.5px] transition shadow-sm">
+                  סמן הזמנה כנמסרה ✓
+                </button>
+              </div>
+            `;
+          }
+
+          itemsHtml = `
+            <div class="px-4 pb-4 pt-1 border-t border-[#F0F1F3]">
+              <div class="bg-[#F8FAFC] border border-[#EAECEF] rounded-xl p-3 my-2.5 text-[13px] space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[#6B7280] shrink-0">כתובת / מסירה:</span>
+                  <span class="font-bold text-[#202125] text-left">${order.address}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[#6B7280]">טלפון:</span>
+                  <button data-action="copy-phone" data-phone="${order.phone}" type="button" class="font-extrabold text-[#009DE0] hover:underline flex items-center gap-1">
+                    ${order.phone}
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[#6B7280]">סליקה:</span>
+                  <span class="font-bold text-[#202125]">${order.paymentMethod}</span>
+                </div>
+                ${order.notes ? `
+                  <div class="pt-1.5 mt-1 border-t border-[#E5E7EB] text-[#B45309] font-bold">
+                    💬 הערת לקוח: ${order.notes}
+                  </div>
+                ` : ''}
+              </div>
+
+              <div>${rows}</div>
+              ${actionButtons}
+            </div>
+          `;
+        }
+
+        return `
+          <article class="order-card overflow-hidden ${order.status === 'new' ? 'urgent-new' : ''}">
+            <!-- Exact Wolt Picker Card Header -->
+            <div data-action="toggle-expand" data-order-id="${order.id}" class="p-4 cursor-pointer select-none">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex flex-col items-start gap-2 flex-1">
+                  <!-- Store Badge -->
+                  <div class="inline-flex items-center gap-1.5 bg-[#F3F4F6] px-2.5 py-1 rounded-lg text-[13px] font-bold text-[#202125]">
+                    <i data-lucide="store" class="w-3.5 h-3.5 text-[#202125]"></i>
+                    <span>אטליז רוני</span>
+                  </div>
+
+                  <!-- Order # + Customer Name (Exact Wolt Style) -->
+                  <div class="flex items-center gap-2.5">
+                    <span class="bg-[#F3F4F6] text-[#202125] px-2.5 py-0.5 rounded-lg font-extrabold text-[17px] tracking-tight">${order.number}</span>
+                    <span class="text-[19px] font-extrabold text-[#202125]">${order.customer}</span>
+                  </div>
+
+                  <!-- Delivery Type + Fixed Delivery Window (זמן חלוקה קבוע) -->
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="inline-flex items-center gap-1.5 bg-[#F3F4F6] px-2.5 py-1 rounded-lg text-[13px] font-semibold text-[#202125]">
+                      <i data-lucide="${deliveryIcon}" class="w-4 h-4 text-[#202125]"></i>
+                      <span>${order.deliveryLabel}</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 bg-[#E8F7FE] text-[#0369A1] px-2.5 py-1 rounded-lg text-[12.5px] font-bold">
+                      <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+                      <span>${order.deliveryWindow}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="pt-1">
+                  ${renderStatusCircle(order)}
+                </div>
+              </div>
+            </div>
+
+            <!-- Exact Wolt Card Footer -->
+            <div data-action="toggle-expand" data-order-id="${order.id}" class="px-4 py-3 border-t border-[#F0F1F3] flex items-center justify-between cursor-pointer select-none">
+              <div class="flex items-center gap-1.5 text-[15px] font-bold text-[#202125]">
+                <span>${formatILS(total)}</span>
+                <span class="text-[#9CA3AF]">•</span>
+                <span class="text-[#4B5563] font-semibold">${order.items.filter(i => !i.outOfStock).length} פריטים</span>
+              </div>
+              <div class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#202125] transition-transform ${isExpanded ? 'rotate-180' : ''}">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </div>
+            </div>
+
+            ${itemsHtml}
+          </article>
+        `;
+      }
+
+      function render() {
+        const newOrders = state.orders.filter(o => o.status === 'new');
+        const pickingOrders = state.orders.filter(o => o.status === 'picking');
+        const readyOrders = state.orders.filter(o => o.status === 'ready');
+        const deliveryOrders = state.orders.filter(o => o.status === 'delivery');
+        const outOfStockCount = state.catalog.filter(p => !p.inStock).length;
+
+        const menuDot = document.getElementById('menuOutStockDot');
+        if (outOfStockCount > 0) menuDot.classList.remove('hidden');
+        else menuDot.classList.add('hidden');
+        document.getElementById('drawerStockCountLabel').textContent = outOfStockCount > 0
+          ? `${outOfStockCount} מוצרים כבויים כרגע באתר`
+          : `כל ${state.catalog.length} המוצרים זמינים באתר`;
+
+        const sirenBar = document.getElementById('urgentSirenBar');
+        const sirenText = document.getElementById('urgentSirenText');
+        const muteSirenBtn = document.getElementById('muteSirenBtn');
+        if (newOrders.length > 0) {
+          sirenBar.classList.remove('hidden');
+          sirenText.textContent = newOrders.length === 1
+            ? `הזמנה חדשה (${newOrders[0].number}) ממתינה לאישור!`
+            : `${newOrders.length} הזמנות חדשות ממתינות לאישור!`;
+          muteSirenBtn.textContent = state.sirenMutedForCurrentBatch ? 'הושתק' : 'השתק';
+        } else {
+          sirenBar.classList.add('hidden');
+        }
+
+        const headerTitle = document.getElementById('headerTitle');
+        const readySubTabs = document.getElementById('readySubTabs');
+        if (state.activeTab === 'new') {
+          headerTitle.textContent = 'הזמנות חדשות';
+          readySubTabs.classList.add('hidden');
+        } else if (state.activeTab === 'picking') {
+          headerTitle.textContent = 'הזמנות בליקוט';
+          readySubTabs.classList.add('hidden');
+        } else {
+          headerTitle.textContent = 'מוכן';
+          readySubTabs.classList.remove('hidden');
+        }
+
+        document.getElementById('countReadyOnly').textContent = readyOrders.length;
+        document.getElementById('countDeliveryOnly').textContent = deliveryOrders.length;
+        const subReadyBtn = document.getElementById('subTabReady');
+        const subDelBtn = document.getElementById('subTabDelivery');
+        if (state.readySubTab === 'ready') {
+          subReadyBtn.className = 'py-2 rounded-full text-[14.5px] font-bold transition bg-white text-[#202125] shadow-xs';
+          subDelBtn.className = 'py-2 rounded-full text-[14.5px] font-bold transition text-[#4B5563]';
+        } else {
+          subDelBtn.className = 'py-2 rounded-full text-[14.5px] font-bold transition bg-white text-[#202125] shadow-xs';
+          subReadyBtn.className = 'py-2 rounded-full text-[14.5px] font-bold transition text-[#4B5563]';
+        }
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+        });
+
+        const setBadge = (id, count) => {
+          const el = document.getElementById(id);
+          if (count > 0) {
+            el.textContent = count;
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        };
+        setBadge('badgeNew', newOrders.length);
+        setBadge('badgePicking', pickingOrders.length);
+        setBadge('badgeReady', readyOrders.length + deliveryOrders.length);
+
+        document.getElementById('statTotalOrders').textContent = state.orders.length;
+        const totalRev = state.orders.reduce((s, o) => s + calcOrderTotal(o, false), 0);
+        document.getElementById('statTotalRevenue').textContent = `${Math.round(totalRev).toLocaleString('he-IL')} ₪`;
+        const soundLbl = document.getElementById('drawerSoundLabel');
+        soundLbl.textContent = state.soundEnabled ? 'פעיל' : 'מושתק';
+        soundLbl.className = state.soundEnabled
+          ? 'text-[12px] font-bold px-2.5 py-1 rounded-full bg-[#E8F7FE] text-[#009DE0]'
+          : 'text-[12px] font-bold px-2.5 py-1 rounded-full bg-[#F3F4F6] text-[#6B7280]';
+
+        updateStoreStatusUI();
+        syncSirenLoop();
+
+        let visibleOrders = [];
+        if (state.activeTab === 'new') visibleOrders = newOrders;
+        else if (state.activeTab === 'picking') visibleOrders = pickingOrders;
+        else visibleOrders = state.readySubTab === 'ready' ? readyOrders : deliveryOrders;
+
+        const container = document.getElementById('ordersContainer');
+        if (visibleOrders.length === 0) {
+          container.innerHTML = renderEmptyState(state.activeTab, state.readySubTab);
+        } else {
+          container.innerHTML = visibleOrders.map(renderOrderCard).join('');
+        }
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // Event Delegation for order cards
+      document.getElementById('ordersContainer').addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+
+        const action = target.dataset.action;
+        const orderId = target.dataset.orderId;
+        const itemId = target.dataset.itemId;
+
+        if (action === 'copy-phone') {
+          e.stopPropagation();
+          const phone = target.dataset.phone;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(phone).catch(() => {});
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = phone;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast(`המספר ${phone} הועתק`, 'info');
+          return;
+        }
+
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+
+        if (action === 'open-weigh') {
+          e.stopPropagation();
+          openWeighModal(orderId, itemId);
+        } else if (action === 'toggle-expand') {
+          state.expandedOrderIds[orderId] = !state.expandedOrderIds[orderId];
+          saveState();
+          render();
+        } else if (action === 'accept-order') {
+          e.stopPropagation();
+          // Instant 1-tap accept — NO prep time picker (fixed delivery windows!)
+          order.status = 'picking';
+          state.activeTab = 'picking';
+          state.expandedOrderIds[orderId] = true;
+          saveState();
+          playChime('ok');
+          render();
+          showToast(`הזמנה ${order.number} אושרה ועברה לליקוט (${order.deliveryWindow})`, 'success');
+        } else if (action === 'reject-order') {
+          e.stopPropagation();
+          state.orders = state.orders.filter(o => o.id !== orderId);
+          saveState();
+          render();
+          showToast(`הזמנה ${order.number} נדחתה ומסגרת ה-J5 שוחררה`, 'warn');
+        } else if (action === 'finish-picking') {
+          e.stopPropagation();
+          const finalTotal = calcOrderTotal(order, false);
+          const maxHold = calcOrderTotal(order, true) * 1.20;
+          if (finalTotal > maxHold + 0.01) {
+            showToast(`שים לב: הסכום חורג ממסגרת ה-J5 (${formatILS(maxHold)})`, 'warn');
+            return;
+          }
+          order.items.forEach(i => { if (!i.outOfStock) i.weighed = true; });
+          order.status = 'ready';
+          order.paymentMethod = 'חויב סופית (J5)';
+          state.activeTab = 'ready';
+          state.readySubTab = 'ready';
+          state.expandedOrderIds[orderId] = false;
+          saveState();
+          playChime('ok');
+          render();
+          showToast(`הזמנה ${order.number} מוכנה וחויבה על ${formatILS(finalTotal)}`, 'success');
+        } else if (action === 'print-sticker') {
+          e.stopPropagation();
+          openStickerModal(orderId);
+        } else if (action === 'dispatch-order') {
+          e.stopPropagation();
+          if (order.deliveryType === 'pickup') {
+            order.status = 'completed';
+            showToast(`הזמנה ${order.number} נמסרה ללקוח בדלפק!`, 'success');
+          } else {
+            order.status = 'delivery';
+            state.readySubTab = 'delivery';
+            showToast(`הזמנה ${order.number} יצאה למשלוח`, 'info');
+          }
+          state.expandedOrderIds[orderId] = false;
+          saveState();
+          render();
+        } else if (action === 'whatsapp-customer') {
+          e.stopPropagation();
+          showToast(`נשלח וואטסאפ ל${order.customer}: "הזמנה ${order.number} מוכנה!"`, 'success');
+        } else if (action === 'complete-delivery') {
+          e.stopPropagation();
+          order.status = 'completed';
+          saveState();
+          render();
+          showToast(`הזמנה ${order.number} הושלמה בהצלחה!`, 'success');
+        }
+      });
+
+      // Catalog Modal Listeners
+      const catalogModal = document.getElementById('catalogModal');
+      document.getElementById('drawerOpenCatalogBtn').addEventListener('click', () => {
+        document.getElementById('drawerOverlay').classList.add('hidden');
+        catalogModal.classList.remove('hidden');
+        renderCatalog();
+      });
+      document.getElementById('closeCatalogBtn').addEventListener('click', () => {
+        catalogModal.classList.add('hidden');
+        render();
+      });
+      document.getElementById('restoreAllStockBtn').addEventListener('click', () => {
+        state.catalog.forEach(p => { p.inStock = true; });
+        saveState();
+        renderCatalog();
+        render();
+        showToast('כל המוצרים הוחזרו למלאי באתר!', 'success');
+      });
+      document.getElementById('catalogSearchInput').addEventListener('input', (e) => {
+        state.catalogSearch = e.target.value;
+        renderCatalog();
+      });
+      document.getElementById('catalogCategoryBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        state.catalogCategory = btn.dataset.cat;
+        renderCatalog();
+      });
+      document.getElementById('catalogListContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-prod]');
+        if (!btn) return;
+        const prod = state.catalog.find(p => p.id === btn.dataset.toggleProd);
+        if (!prod) return;
+        prod.inStock = !prod.inStock;
+        saveState();
+        renderCatalog();
+        render();
+        showToast(prod.inStock ? `${prod.name} הוחזר למלאי באתר` : `${prod.name} כובה מהאתר (אזל)`, prod.inStock ? 'success' : 'warn');
+      });
+
+      // Weighing Sheet Listeners
+      const weighModal = document.getElementById('weighModal');
+      document.getElementById('closeWeighModalBtn').addEventListener('click', closeWeighModal);
+      weighModal.addEventListener('click', (e) => { if (e.target === weighModal) closeWeighModal(); });
+      document.getElementById('weighMinus5g').addEventListener('click', () => nudgeDraftWeight(-0.005));
+      document.getElementById('weighPlus5g').addEventListener('click', () => nudgeDraftWeight(0.005));
+      document.getElementById('confirmWeighBtn').addEventListener('click', confirmWeigh);
+      document.getElementById('markItemOutOfStockBtn').addEventListener('click', markCurrentItemOutOfStock);
+      weighModal.querySelectorAll('[data-nudge]').forEach(btn => {
+        btn.addEventListener('click', () => nudgeDraftWeight(parseFloat(btn.dataset.nudge)));
+      });
+      weighModal.querySelectorAll('[data-key]').forEach(btn => {
+        btn.addEventListener('click', () => handleKeypadPress(btn.dataset.key));
+      });
+
+      // Sticker Modal Listeners
+      const stickerModal = document.getElementById('stickerModal');
+      document.getElementById('closeStickerModalBtn').addEventListener('click', () => stickerModal.classList.add('hidden'));
+      stickerModal.addEventListener('click', (e) => { if (e.target === stickerModal) stickerModal.classList.add('hidden'); });
+      document.getElementById('printStickerNowBtn').addEventListener('click', () => {
+        window.print();
+        showToast('נשלח להדפסה למדפסת המדבקות!', 'success');
+      });
+
+      // Bottom Nav Tabs
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          render();
+        });
+      });
+
+      // Ready Sub-Tabs
+      document.getElementById('subTabReady').addEventListener('click', () => {
+        state.readySubTab = 'ready';
+        saveState();
+        render();
+      });
+      document.getElementById('subTabDelivery').addEventListener('click', () => {
+        state.readySubTab = 'delivery';
+        saveState();
+        render();
+      });
+
+      // Urgent Siren Bar actions
+      document.getElementById('jumpToNewBtn').addEventListener('click', () => {
+        state.activeTab = 'new';
+        saveState();
+        render();
+      });
+      document.getElementById('muteSirenBtn').addEventListener('click', () => {
+        state.sirenMutedForCurrentBatch = !state.sirenMutedForCurrentBatch;
+        saveState();
+        render();
+        showToast(state.sirenMutedForCurrentBatch ? 'הצלצול הושתק להזמנה הנוכחית' : 'הצלצול הופעל מחדש', 'info');
+      });
+
+      // Drawer Controls
+      const drawerOverlay = document.getElementById('drawerOverlay');
+      document.getElementById('openDrawerBtn').addEventListener('click', () => drawerOverlay.classList.remove('hidden'));
+      document.getElementById('closeDrawerBtn').addEventListener('click', () => drawerOverlay.classList.add('hidden'));
+      drawerOverlay.addEventListener('click', (e) => { if (e.target === drawerOverlay) drawerOverlay.classList.add('hidden'); });
+
+      document.getElementById('drawerToggleSoundBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        if (state.soundEnabled) playChime('siren');
+        saveState();
+        render();
+      });
+
+      document.getElementById('drawerSimOrderBtn').addEventListener('click', () => {
+        drawerOverlay.classList.add('hidden');
+        simulateNewOrder();
+      });
+
+      document.getElementById('drawerResetDemoBtn').addEventListener('click', () => {
+        state.orders = JSON.parse(JSON.stringify(INITIAL_ORDERS));
+        state.catalog = JSON.parse(JSON.stringify(INITIAL_CATALOG));
+        state.expandedOrderIds = { 'ord-491': true };
+        state.activeTab = 'picking';
+        state.sirenMutedForCurrentBatch = false;
+        saveState();
+        drawerOverlay.classList.add('hidden');
+        render();
+        showToast('הזמנות הדוגמה והמלאי אופסו', 'info');
+      });
+
+      // Store Status Modal
+      const statusModal = document.getElementById('statusModal');
+      const openStatusModal = () => {
+        drawerOverlay.classList.add('hidden');
+        statusModal.classList.remove('hidden');
+      };
+      document.getElementById('storeStatusBtn').addEventListener('click', openStatusModal);
+      document.getElementById('drawerToggleStoreBtn').addEventListener('click', openStatusModal);
+      document.getElementById('closeStatusModalBtn').addEventListener('click', () => statusModal.classList.add('hidden'));
+      statusModal.addEventListener('click', (e) => { if (e.target === statusModal) statusModal.classList.add('hidden'); });
+      document.getElementById('setStoreOnlineBtn').addEventListener('click', () => {
+        state.storeOnline = true;
+        statusModal.classList.add('hidden');
+        saveState();
+        render();
+        showToast('החנות פתוחה ומקבלת הזמנות באתר', 'success');
+      });
+      document.getElementById('setStorePausedBtn').addEventListener('click', () => {
+        state.storeOnline = false;
+        statusModal.classList.add('hidden');
+        saveState();
+        render();
+        showToast('קבלת הזמנות חדשות הושהתה זמנית', 'warn');
+      });
+
+      // Init
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
