@@ -55,7 +55,7 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const order = body.order || body;
-    const siteUrl = body.siteUrl || process.env.SITE_URL || '';
+    const siteUrl = body.siteUrl || process.env.SITE_URL || 'https://atlizroni.co.il/likut';
     const message = formatOrderMessage(order, siteUrl);
 
     const results = [];

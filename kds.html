@@ -416,6 +416,101 @@
       </div>
     </div>
 
+
+    <!-- TAX INVOICE / RECEIPT MODAL (חשבונית מס קבלה) -->
+    <div id="invoiceModal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
+      <div class="sheet-up bg-white w-full max-w-[430px] max-h-[92vh] rounded-2xl p-5 shadow-2xl flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between mb-3 shrink-0">
+          <h3 class="text-[17px] font-black text-[#202125] flex items-center gap-2">
+            <i data-lucide="file-text" class="w-5 h-5 text-[#16A34A]"></i>
+            חשבונית מס קבלה
+          </h3>
+          <button id="closeInvoiceModalBtn" type="button" class="p-1.5 rounded-full hover:bg-[#F3F4F6]">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div id="invoicePrintArea" class="bg-[#FAFAFA] border border-[#D1D5DB] rounded-xl p-4 text-right text-[#202125] space-y-3 overflow-y-auto flex-1">
+          <div class="flex items-start justify-between border-b-2 border-[#202125] pb-2.5">
+            <div>
+              <p class="text-[11px] font-bold text-[#6B7280]">בס״ד</p>
+              <p class="text-[18px] font-black leading-tight">אטליז רוני</p>
+              <p class="text-[11.5px] font-semibold text-[#4B5563]">כצנלסון 139, גבעתיים • מאז 1970</p>
+            </div>
+            <div class="text-left">
+              <span class="inline-block bg-[#DCFCE7] text-[#15803D] text-[11px] font-black px-2 py-0.5 rounded-md">חשבונית מס קבלה</span>
+              <p id="invNumber" class="text-[17px] font-black mt-0.5">#10001</p>
+              <p id="invDate" class="text-[11px] text-[#6B7280] font-semibold"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-[12px] bg-white p-2.5 rounded-lg border border-[#EAECEF]">
+            <div><span class="text-[#6B7280]">לכבוד:</span> <strong id="invCustomer"></strong></div>
+            <div><span class="text-[#6B7280]">טלפון:</span> <strong id="invPhone"></strong></div>
+            <div class="col-span-2"><span class="text-[#6B7280]">אספקה:</span> <strong id="invAddress"></strong></div>
+            <div><span class="text-[#6B7280]">הזמנה:</span> <strong id="invOrderNum"></strong></div>
+            <div><span class="text-[#6B7280]">אישור J5:</span> <strong id="invCaptureRef" class="font-mono text-[11px]"></strong></div>
+          </div>
+
+          <div>
+            <div class="grid grid-cols-12 text-[11px] font-extrabold text-[#6B7280] pb-1.5 border-b border-[#E5E7EB]">
+              <span class="col-span-6">פריט וחיתוך</span>
+              <span class="col-span-3 text-center">משקל סופי</span>
+              <span class="col-span-3 text-left">סכום</span>
+            </div>
+            <div id="invItemsList" class="divide-y divide-[#F0F1F3] text-[12px]"></div>
+          </div>
+
+          <div class="border-t-2 border-[#202125] pt-2.5 space-y-1 text-[12.5px]">
+            <div class="flex items-center justify-between text-[#4B5563]">
+              <span>סה״כ לפני מע״מ:</span>
+              <span id="invNetTotal" class="font-bold tabular-nums">0.00 ₪</span>
+            </div>
+            <div class="flex items-center justify-between text-[#4B5563]">
+              <span>מע״מ (18%):</span>
+              <span id="invVatTotal" class="font-bold tabular-nums">0.00 ₪</span>
+            </div>
+            <div class="flex items-center justify-between text-[16px] font-black text-[#202125] pt-1">
+              <span>סה״כ שולם (כולל מע״מ):</span>
+              <span id="invGrandTotal" class="tabular-nums text-[#15803D]">0.00 ₪</span>
+            </div>
+          </div>
+
+          <p id="invModeNote" class="text-[10.5px] text-[#6B7280] text-center pt-1"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-3.5 shrink-0">
+          <button id="printInvoiceNowBtn" type="button" class="py-3 rounded-xl bg-[#202125] hover:bg-black text-white font-black text-[14px] flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            הדפס / PDF
+          </button>
+          <button id="sendInvoiceWaBtn" type="button" class="py-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-[14px] flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            שלח בוואטסאפ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVOICES HISTORY MODAL (היסטוריית חשבוניות) -->
+    <div id="invoicesHistoryModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center sm:p-4">
+      <div class="sheet-up bg-white w-full sm:max-w-[440px] h-[85vh] sm:h-[620px] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#EAECEF] flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-[18px] font-black text-[#202125] flex items-center gap-2">
+              <i data-lucide="receipt" class="w-5 h-5 text-[#16A34A]"></i>
+              חשבוניות שהופקו היום
+            </h3>
+            <p id="invoicesHistorySummary" class="text-[12px] text-[#6B7280] font-semibold mt-0.5"></p>
+          </div>
+          <button id="closeInvoicesHistoryBtn" type="button" class="p-2 rounded-full hover:bg-[#F3F4F6]">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="invoicesHistoryList" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#F6F7F8]"></div>
+      </div>
+    </div>
+
     <!-- Slide-over 3-Lines Menu Drawer (Exact Wolt Style) -->
     <div id="drawerOverlay" class="hidden fixed inset-0 bg-black/45 z-50 transition-opacity">
       <div id="drawerPanel" class="w-[86%] max-w-[340px] h-full bg-white shadow-2xl mr-auto flex flex-col p-5 overflow-y-auto">
@@ -456,6 +551,18 @@
               </div>
             </div>
             <i data-lucide="chevron-left" class="w-5 h-5 text-[#009DE0]"></i>
+          </button>
+
+
+          <button id="drawerOpenInvoicesBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] hover:bg-[#DCFCE7] transition">
+            <div class="flex items-center gap-3">
+              <i data-lucide="receipt" class="w-5 h-5 text-[#16A34A]"></i>
+              <div class="text-right">
+                <span class="font-black text-[15px] text-[#15803D] block leading-tight">חשבוניות מס קבלה</span>
+                <span id="drawerInvoicesCountLabel" class="text-[11.5px] font-bold text-[#16A34A]">0 חשבוניות הופקו היום</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-left" class="w-5 h-5 text-[#16A34A]"></i>
           </button>
 
           <button id="drawerToggleStoreBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-[#EAECEF] hover:bg-[#F9FAFB] transition">
@@ -531,219 +638,526 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'atliz_roni_kds_wolt_v5';
+      const STORAGE_KEY = 'atliz_roni_kds_wolt_v6';
 
       const INITIAL_CATALOG = [
-        { id: 'p1', name: 'אנטריקוט מיושן פרימיום', category: 'סטייקים', pricePerKg: 219, inStock: true },
-        { id: 'p2', name: 'סינטה מיושנת טרייה', category: 'סטייקים', pricePerKg: 189, inStock: true },
-        { id: 'p3', name: 'פילה בקר טרי', category: 'סטייקים', pricePerKg: 289, inStock: true },
-        { id: 'p4', name: 'פיקניה טרייה שלמה / סטייקים', category: 'סטייקים', pricePerKg: 159, inStock: true },
-        { id: 'p5', name: 'טומהוק מיושן על העצם', category: 'סטייקים', pricePerKg: 239, inStock: true },
-        { id: 'p6', name: 'צלעות מס׳ 2 נברסקה', category: 'בקר טרי', pricePerKg: 119, inStock: true },
-        { id: 'p7', name: 'אסאדו עם עצם טרי', category: 'בקר טרי', pricePerKg: 109, inStock: true },
-        { id: 'p8', name: 'שייטל טרי', category: 'בקר טרי', pricePerKg: 129, inStock: true },
-        { id: 'p9', name: 'בשר בקר טחון טרי', category: 'על האש וטחון', pricePerKg: 79, inStock: true },
-        { id: 'p10', name: 'קבב רוני הביתי', category: 'על האש וטחון', pricePerKg: 89, inStock: true },
-        { id: 'p11', name: 'המבורגר אנטריקוט 200 ג׳', category: 'על האש וטחון', pricePerKg: 115, inStock: true },
-        { id: 'p12', name: 'נקניקיות מרגז בעבודת יד', category: 'על האש וטחון', pricePerKg: 98, inStock: true },
-        { id: 'p13', name: 'צלעות טלה טריות', category: 'טלה', pricePerKg: 239, inStock: true },
-        { id: 'p14', name: 'שוק טלה טרייה', category: 'טלה', pricePerKg: 169, inStock: false },
-        { id: 'p15', name: 'חזה עוף טרי', category: 'עופות', pricePerKg: 59, inStock: true },
-        { id: 'p16', name: 'פרגיות טריות', category: 'עופות', pricePerKg: 84, inStock: true },
-        { id: 'p17', name: 'שוקיים עוף טרי נקי', category: 'עופות', pricePerKg: 49, inStock: true },
-        { id: 'p18', name: 'כרעיים עוף טרי', category: 'עופות', pricePerKg: 46, inStock: true }
+        {"id": "d1", "name": "המבורגר ארגנטינאי טרי | 4 יחידות", "category": "מבצעים", "pricePerKg": 121.9, "unit": "pack", "inStock": true},
+        {"id": "d2", "name": "המבורגר קרניבורים טרי | 4 יח׳ + 4 לחמניות", "category": "מבצעים", "pricePerKg": 149.9, "unit": "pack", "inStock": true},
+        {"id": "d3", "name": "מיני בורגר ארגנטינאי טרי | 12 יח׳", "category": "מבצעים", "pricePerKg": 135.9, "unit": "pack", "inStock": true},
+        {"id": "d4", "name": "בקר טחון טרי | מארז 2 ק״ג", "category": "מבצעים", "pricePerKg": 201.9, "unit": "pack", "inStock": true},
+        {"id": "d5", "name": "בקר טחון דל שומן | מארז 2 ק״ג", "category": "מבצעים", "pricePerKg": 219.9, "unit": "pack", "inStock": true},
+        {"id": "d6", "name": "טחון אנגוס להמבורגר | טחינה גסה 1.5 ק״ג", "category": "מבצעים", "pricePerKg": 190.9, "unit": "pack", "inStock": true},
+        {"id": "d7", "name": "קציצות הבית טרי | 2 מארזים (2 ק״ג)", "category": "מבצעים", "pricePerKg": 236.9, "unit": "pack", "inStock": true},
+        {"id": "d8", "name": "קציצות פרגית טרי | 2 מארזים (2 ק״ג)", "category": "מבצעים", "pricePerKg": 223.9, "unit": "pack", "inStock": true},
+        {"id": "d9", "name": "נקניקיות עוף לילדים | 2 מארזים", "category": "מבצעים", "pricePerKg": 51.9, "unit": "pack", "inStock": true},
+        {"id": "d10", "name": "ערכת חמין מפנקת | 2 ק״ג", "category": "מבצעים", "pricePerKg": 218.9, "unit": "pack", "inStock": true},
+        {"id": "d11", "name": "ערכת חמין חורפי מושלם | 1.8 ק״ג", "category": "מבצעים", "pricePerKg": 157.9, "unit": "pack", "inStock": true},
+        {"id": "d12", "name": "שניצל פרימיום + פירורי לחם מוזהבים", "category": "מבצעים", "pricePerKg": 117.9, "unit": "pack", "inStock": true},
+        {"id": "s1", "name": "סטייק אנטריקוט טרי", "category": "סטייקים בשר בקר", "pricePerKg": 323.9, "unit": "kg", "inStock": true},
+        {"id": "s2", "name": "אנטריקוט ארגנטינאי פרימיום טרי", "category": "סטייקים בשר בקר", "pricePerKg": 341.9, "unit": "kg", "inStock": true},
+        {"id": "s3", "name": "אנטריקוט בלאק אנגוס נברסקה", "category": "סטייקים בשר בקר", "pricePerKg": 358.9, "unit": "kg", "inStock": true},
+        {"id": "s4", "name": "אנטריקוט נברסקה מיושן", "category": "סטייקים בשר בקר", "pricePerKg": 439.9, "unit": "kg", "inStock": true},
+        {"id": "s5", "name": "סטייק אנטריקוט מיושן אנגוס טרי", "category": "סטייקים בשר בקר", "pricePerKg": 395.9, "unit": "kg", "inStock": true},
+        {"id": "s6", "name": "סטייק אנטריקוט הולשטיין טרי", "category": "סטייקים בשר בקר", "pricePerKg": 350.9, "unit": "kg", "inStock": true},
+        {"id": "s7", "name": "אנטריקוט לימוזין", "category": "סטייקים בשר בקר", "pricePerKg": 386.9, "unit": "kg", "inStock": true},
+        {"id": "s8", "name": "אנטריקוט שרולה צרפתי", "category": "סטייקים בשר בקר", "pricePerKg": 369.9, "unit": "kg", "inStock": true},
+        {"id": "s9", "name": "מדליוני פילה בקר טרי", "category": "סטייקים בשר בקר", "pricePerKg": 439.9, "unit": "kg", "inStock": true},
+        {"id": "s10", "name": "פילה בקר ארגנטינאי | נתח שלם", "category": "סטייקים בשר בקר", "pricePerKg": 474.9, "unit": "kg", "inStock": true},
+        {"id": "s11", "name": "סינטה ארגנטינאית", "category": "סטייקים בשר בקר", "pricePerKg": 297.9, "unit": "kg", "inStock": true},
+        {"id": "s12", "name": "דנוור קאט אנגוס שחור מפוטם", "category": "סטייקים בשר בקר", "pricePerKg": 314.9, "unit": "kg", "inStock": true},
+        {"id": "s13", "name": "נשנושי סטייק | לגריל", "category": "סטייקים בשר בקר", "pricePerKg": 219.9, "unit": "kg", "inStock": true},
+        {"id": "p1", "name": "שניצל עוף פרימיום טרי", "category": "עוף והודו טרי", "pricePerKg": 86.9, "unit": "kg", "inStock": true},
+        {"id": "p2", "name": "סטייק פרגית טרי", "category": "עוף והודו טרי", "pricePerKg": 129.9, "unit": "kg", "inStock": true},
+        {"id": "p3", "name": "כרעיים | 4–5 יחידות | נקי | חתוך", "category": "עוף והודו טרי", "pricePerKg": 60.9, "unit": "kg", "inStock": true},
+        {"id": "p4", "name": "עוף טחון טרי", "category": "עוף והודו טרי", "pricePerKg": 86.9, "unit": "kg", "inStock": true},
+        {"id": "p5", "name": "חזה עוף שלם נקי", "category": "עוף והודו טרי", "pricePerKg": 86.9, "unit": "kg", "inStock": true},
+        {"id": "p6", "name": "רצועות חזה עוף טרי", "category": "עוף והודו טרי", "pricePerKg": 86.9, "unit": "kg", "inStock": true},
+        {"id": "p7", "name": "קוביות חזה עוף", "category": "עוף והודו טרי", "pricePerKg": 86.9, "unit": "kg", "inStock": true},
+        {"id": "p8", "name": "פרגיות עוף | טחון", "category": "עוף והודו טרי", "pricePerKg": 113.9, "unit": "kg", "inStock": true},
+        {"id": "p9", "name": "הודו טחון טרי", "category": "עוף והודו טרי", "pricePerKg": 86.9, "unit": "kg", "inStock": true},
+        {"id": "p10", "name": "שוקיים | 10–12 יחידות | נקי", "category": "עוף והודו טרי", "pricePerKg": 58.9, "unit": "kg", "inStock": true},
+        {"id": "p11", "name": "כבד עוף טרי", "category": "עוף והודו טרי", "pricePerKg": 59.9, "unit": "kg", "inStock": true},
+        {"id": "c1", "name": "בקר טחון טרי", "category": "בקר לבישול וטחון", "pricePerKg": 103.9, "unit": "kg", "inStock": true},
+        {"id": "c2", "name": "בקר טחון דל שומן", "category": "בקר לבישול וטחון", "pricePerKg": 112.9, "unit": "kg", "inStock": true},
+        {"id": "c3", "name": "בקר בתוספת שומן כבש טחון", "category": "בקר לבישול וטחון", "pricePerKg": 112.9, "unit": "kg", "inStock": true},
+        {"id": "c4", "name": "טחון אנגוס להמבורגר | טחינה גסה", "category": "בקר לבישול וטחון", "pricePerKg": 113.9, "unit": "kg", "inStock": true},
+        {"id": "c5", "name": "אסאדו ארגנטינאי | נתח שלם (ללא עצם)", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 130.9, "unit": "kg", "inStock": true},
+        {"id": "c6", "name": "חטיפי אסאדו ארגנטינאי לתנור טרי", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 139.9, "unit": "kg", "inStock": true},
+        {"id": "c7", "name": "בריסקט ארגנטינאי (קוביות / פרוסות)", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 130.9, "unit": "kg", "inStock": true},
+        {"id": "c8", "name": "שריר ארגנטינאי (קוביות / טבעות)", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 121.9, "unit": "kg", "inStock": true},
+        {"id": "c9", "name": "גולש ארגנטינאי טרי", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 121.9, "unit": "kg", "inStock": true},
+        {"id": "c10", "name": "צוואר ארגנטינאי קוביות לקדירה", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 112.9, "unit": "kg", "inStock": true},
+        {"id": "c11", "name": "כתף עגל ארגנטינאי | קוביות", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 144.9, "unit": "kg", "inStock": true},
+        {"id": "c12", "name": "דלמוניקו ארגנטינאי טרי | פרוס", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 166.9, "unit": "kg", "inStock": true},
+        {"id": "c13", "name": "אצבעות אנטריקוט | Back Ribs ארגנטינאי", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 140.9, "unit": "kg", "inStock": true},
+        {"id": "c14", "name": "קרפצ׳יו פילה בקר ארגנטינאי (200 ג׳)", "category": "בקר לבישול וטחון", "pricePerKg": 94.9, "unit": "pack", "inStock": true},
+        {"id": "c15", "name": "צלי כתף מס׳ 5 טרי (שלם ברשת / פרוסות / קוביות)", "category": "בקר לבישול וטחון", "pricePerKg": 144.9, "unit": "kg", "inStock": true},
+        {"id": "c17", "name": "אונטריב טרי (נתח שלם / פרוסות / קוביות)", "category": "בקר לבישול וטחון", "pricePerKg": 127.9, "unit": "kg", "inStock": true},
+        {"id": "c18", "name": "טבעות שריר עגל טרי", "category": "בקר לבישול וטחון", "pricePerKg": 112.9, "unit": "kg", "inStock": true},
+        {"id": "pc1", "name": "צלי כתף שרולה צרפתי (שלם / פרוסות / קוביות)", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 193.9, "unit": "kg", "inStock": true},
+        {"id": "pc2", "name": "אונטריב שרולה צרפתי טרי (שלם / פרוסות / קוביות)", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 175.9, "unit": "kg", "inStock": true},
+        {"id": "pc3", "name": "אונטריב ארגנטינאי (נתח שלם / פרוסות / קוביות)", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 139.9, "unit": "kg", "inStock": true},
+        {"id": "pc4", "name": "מכסה אנטריקוט ארגנטינאי | קוביות", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 127.9, "unit": "kg", "inStock": true},
+        {"id": "k1", "name": "קבב עגל בלאק אנגוס טרי", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 157.9, "unit": "kg", "inStock": true},
+        {"id": "k4", "name": "בשר טחון מתובל לקבב / עראיס טרי", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 129.9, "unit": "kg", "inStock": true},
+        {"id": "k5", "name": "קבב כבש טרי", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 122.9, "unit": "kg", "inStock": true},
+        {"id": "k7", "name": "קבב פרגית טרי | 1 ק״ג", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 117.9, "unit": "pack", "inStock": true},
+        {"id": "k8", "name": "קבב יווני ארוך טרי | 700 ג׳", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 113.9, "unit": "pack", "inStock": true},
+        {"id": "k9", "name": "נקניקיות אנטריקוט | 800 ג׳ (קפוא)", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 113.9, "unit": "pack", "inStock": true},
+        {"id": "k10", "name": "נקניקיות מרגז | 800 ג׳ (קפוא)", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 109.9, "unit": "pack", "inStock": true},
+        {"id": "k11", "name": "נקניקיות צ׳וריסוס | 800 ג׳ (קפוא)", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 109.9, "unit": "pack", "inStock": true},
+        {"id": "k12", "name": "נקניקיות עוף פרימיום | 10 יח׳ (קפוא)", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 60.9, "unit": "pack", "inStock": true},
+        {"id": "f1", "name": "כבד אווז פרוס פרימיום", "category": "בשר ודגים קפואים", "pricePerKg": 703.9, "unit": "kg", "inStock": true},
+        {"id": "f2", "name": "כתר צלעות טלה | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 483.9, "unit": "kg", "inStock": true},
+        {"id": "f3", "name": "צלעות טלה | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 350.9, "unit": "kg", "inStock": true},
+        {"id": "f4", "name": "חזה אווז | מולרד קפוא | 2 יח׳", "category": "בשר ודגים קפואים", "pricePerKg": 307.9, "unit": "kg", "inStock": true},
+        {"id": "f5", "name": "טחול ממולא ביתי חריף | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 228.9, "unit": "kg", "inStock": true},
+        {"id": "f6", "name": "כתף טלה | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 219.9, "unit": "kg", "inStock": true},
+        {"id": "f7", "name": "כתף כבש | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 219.9, "unit": "kg", "inStock": true},
+        {"id": "f8", "name": "שיפודי סוכריות טורטיה פרימיום | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 144.9, "unit": "kg", "inStock": true},
+        {"id": "f9", "name": "לשון בקר אנגוס | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 131.9, "unit": "kg", "inStock": true},
+        {"id": "f10", "name": "שיפודי פרגית פרימיום | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 129.9, "unit": "kg", "inStock": true},
+        {"id": "f11", "name": "אוסובוקו עגל | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 121.9, "unit": "kg", "inStock": true},
+        {"id": "f12", "name": "עצמות מח | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 105.9, "unit": "kg", "inStock": true},
+        {"id": "f13", "name": "זוג פרגיות ממולאות באורז (מלוח) | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 105.9, "unit": "kg", "inStock": true},
+        {"id": "f14", "name": "זוג פרגיות ממולאות באורז (מתקתק) | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 105.9, "unit": "kg", "inStock": true},
+        {"id": "f15", "name": "שניצל עוף | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 86.9, "unit": "kg", "inStock": true},
+        {"id": "f16", "name": "שניצל עוף | ביתי אמיתי | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 77.9, "unit": "pack", "inStock": true},
+        {"id": "f17", "name": "קבב כבש | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 86.9, "unit": "pack", "inStock": true},
+        {"id": "f18", "name": "קציצות בקר | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 86.9, "unit": "pack", "inStock": true},
+        {"id": "f19", "name": "נקניקיות בקר | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 86.9, "unit": "pack", "inStock": true},
+        {"id": "f20", "name": "קישקע ירושלמי | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 33.9, "unit": "pack", "inStock": true},
+        {"id": "f21", "name": "מנות פילה סלמון קפוא | 4 יחידות", "category": "בשר ודגים קפואים", "pricePerKg": 96.9, "unit": "pack", "inStock": true},
+        {"id": "f22", "name": "פילה סלמון נורווגי | 4 יח׳ קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 87.9, "unit": "pack", "inStock": true},
+        {"id": "f23", "name": "פילה ברבוניה | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 105.9, "unit": "kg", "inStock": true},
+        {"id": "f24", "name": "פילה לברק יפני | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 103.9, "unit": "kg", "inStock": true},
+        {"id": "f25", "name": "פילה מושט ללא עור | KORA קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 94.9, "unit": "pack", "inStock": true},
+        {"id": "f26", "name": "פילה מושט ענק ללא עור | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 85.9, "unit": "kg", "inStock": true},
+        {"id": "f27", "name": "שיפודי טונה אדומה | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 77.9, "unit": "pack", "inStock": true},
+        {"id": "f28", "name": "דג סול | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 56.9, "unit": "pack", "inStock": true},
+        {"id": "f29", "name": "שום מקולף שלם | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 59.9, "unit": "pack", "inStock": true},
+        {"id": "f30", "name": "צ׳יפס קלאסי | 1.5 ק״ג", "category": "בשר ודגים קפואים", "pricePerKg": 39.9, "unit": "pack", "inStock": true},
+        {"id": "v1", "name": "The Steak Tasting Box | מארז טעימות עילית", "category": "מארזי VIP וסופ״ש", "pricePerKg": 249, "unit": "pack", "inStock": true},
+        {"id": "v2", "name": "מארז קרניבורים לזוג | 1 ק״ג", "category": "מארזי VIP וסופ״ש", "pricePerKg": 259, "unit": "pack", "inStock": true},
+        {"id": "v3", "name": "קופסת הפרימיום לעל האש | 1.59 ק״ג", "category": "מארזי VIP וסופ״ש", "pricePerKg": 239, "unit": "pack", "inStock": true},
+        {"id": "v4", "name": "מארז דקות שף (Chef's Minutes) | 900 ג׳", "category": "מארזי VIP וסופ״ש", "pricePerKg": 299, "unit": "pack", "inStock": true},
+        {"id": "v5", "name": "מארז פילה בקר רויאל | 600 ג׳", "category": "מארזי VIP וסופ״ש", "pricePerKg": 249, "unit": "pack", "inStock": true},
+        {"id": "v6", "name": "חגיגה דרום אמריקאית | 2 ק״ג", "category": "מארזי VIP וסופ״ש", "pricePerKg": 519, "unit": "pack", "inStock": true},
+        {"id": "v7", "name": "מארז קדירה חורפית של שף | 1.5 ק״ג", "category": "מארזי VIP וסופ״ש", "pricePerKg": 209, "unit": "pack", "inStock": true},
+        {"id": "v8", "name": "קופסת עופות משפחתית | 1.5 ק״ג", "category": "מארזי VIP וסופ״ש", "pricePerKg": 139, "unit": "pack", "inStock": true},
+        {"id": "v9", "name": "מארז ערב סטייקים זוגי + יין", "category": "מארזי VIP וסופ״ש", "pricePerKg": 349, "unit": "pack", "inStock": true},
+        {"id": "v10", "name": "מארז חמין שבת משפחתי | 3.5 ק״ג", "category": "מארזי VIP וסופ״ש", "pricePerKg": 439, "unit": "pack", "inStock": true},
+        {"id": "v11", "name": "מארז שניצל וצהריים לכל השבוע | 5 ק״ג", "category": "מארזי VIP וסופ״ש", "pricePerKg": 419, "unit": "pack", "inStock": true},
+        {"id": "v12", "name": "מארז על האש ישראלי ל-6 סועדים + פחמים", "category": "מארזי VIP וסופ״ש", "pricePerKg": 689, "unit": "pack", "inStock": true},
+        {"id": "v13", "name": "מארז המבורגר פרימיום ל-4 סועדים", "category": "מארזי VIP וסופ״ש", "pricePerKg": 219, "unit": "pack", "inStock": true},
+        {"id": "v14", "name": "מארז סופ״ש טלה ושיפודים VIP", "category": "מארזי VIP וסופ״ש", "pricePerKg": 879, "unit": "pack", "inStock": true},
+        {"id": "m1", "name": "לחמניות המבורגר טריות | 2 יחידות", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 12.9, "unit": "pack", "inStock": true},
+        {"id": "m2", "name": "לחמניות המבורגר טריות | 4 יחידות", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 25.9, "unit": "pack", "inStock": true},
+        {"id": "m3", "name": "לחמניות המבורגר טריות | 10 יח׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 61.9, "unit": "pack", "inStock": true},
+        {"id": "m4", "name": "טפרברג ויז׳ן קברנה סוביניון | יין אדום יבש", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 65.9, "unit": "pack", "inStock": true},
+        {"id": "m5", "name": "טפרברג ויז׳ן יין לבן חצי יבש", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 65.9, "unit": "pack", "inStock": true},
+        {"id": "m6", "name": "צנובר פרימיום | 120 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 43.9, "unit": "pack", "inStock": true},
+        {"id": "m7", "name": "קשיו פרימיום | 250 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 36.9, "unit": "pack", "inStock": true},
+        {"id": "m8", "name": "שקדים קלויים פרימיום | 250 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 36.9, "unit": "pack", "inStock": true},
+        {"id": "m9", "name": "פיצוחים מובחרים | 230 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 33.9, "unit": "pack", "inStock": true},
+        {"id": "m10", "name": "פיסטוק פרימיום | 200 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 31.9, "unit": "pack", "inStock": true},
+        {"id": "m11", "name": "בוטנים פרימיום | 240 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 21.9, "unit": "pack", "inStock": true},
+        {"id": "m12", "name": "שמן זית איטלקי", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 56.9, "unit": "pack", "inStock": true},
+        {"id": "m13", "name": "פחמים באיכות מעולה | 5 ק״ג", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 65.9, "unit": "pack", "inStock": true},
+        {"id": "m14", "name": "פחמים | 2 ק״ג", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 23.9, "unit": "pack", "inStock": true},
+        {"id": "m15", "name": "מדליק פחמים מוצק", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m16", "name": "נפנף | יחידה", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 12.9, "unit": "pack", "inStock": true},
+        {"id": "m17", "name": "מנגל נירוסטה ענק", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 140.9, "unit": "pack", "inStock": true},
+        {"id": "p12", "name": "פילה עוף פרימיום טרי", "category": "עוף והודו טרי", "pricePerKg": 95.9, "unit": "kg", "inStock": true},
+        {"id": "p13", "name": "פרגית עוף נקי (שלם / קוביות / רצועות)", "category": "עוף והודו טרי", "pricePerKg": 121.9, "unit": "kg", "inStock": true},
+        {"id": "p14", "name": "ירכיים עוף טרי | נקי", "category": "עוף והודו טרי", "pricePerKg": 63.9, "unit": "kg", "inStock": true},
+        {"id": "p15", "name": "כנפיים עוף טרי נקי (שלם / חצוי)", "category": "עוף והודו טרי", "pricePerKg": 43.9, "unit": "kg", "inStock": true},
+        {"id": "p16", "name": "פרגית עם עור ועצם טרי", "category": "עוף והודו טרי", "pricePerKg": 87.9, "unit": "kg", "inStock": true},
+        {"id": "p17", "name": "נקניקיות פרגית טריות | 1 ק״ג", "category": "עוף והודו טרי", "pricePerKg": 86.9, "unit": "pack", "inStock": true},
+        {"id": "sk1", "name": "שיפודי פרגית פרימיום טרי (רגיל / יקיטורי)", "category": "מבחר שיפודים", "pricePerKg": 129.9, "unit": "kg", "inStock": true},
+        {"id": "sk2", "name": "שיפודי פרגית מתובלים במרינדה | טרי", "category": "מבחר שיפודים", "pricePerKg": 138.9, "unit": "kg", "inStock": true},
+        {"id": "sk3", "name": "שיפודי מיקס קצבים | מתובל (עם / ללא פיסטוק)", "category": "מבחר שיפודים", "pricePerKg": 307.9, "unit": "kg", "inStock": true},
+        {"id": "sk4", "name": "שיפודי אנטריקוט ארגנטינאי | 8 יח׳", "category": "מבחר שיפודים", "pricePerKg": 341.9, "unit": "kg", "inStock": true},
+        {"id": "sk5", "name": "שיפודי אנטריקוט שרולה צרפתי | 8 יח׳", "category": "מבחר שיפודים", "pricePerKg": 369.9, "unit": "kg", "inStock": true},
+        {"id": "sk6", "name": "שיפודי נתח קצבים טרי (רוטפלש / ארגנטינאי)", "category": "מבחר שיפודים", "pricePerKg": 279.9, "unit": "kg", "inStock": true},
+        {"id": "sk7", "name": "שיפודי נתח קצבים נברסקה | 8 יח׳", "category": "מבחר שיפודים", "pricePerKg": 323.9, "unit": "kg", "inStock": true},
+        {"id": "sk8", "name": "שיפודי סינטה ארגנטינאית נקי (ללא פיסטוק) | 8 יח׳", "category": "מבחר שיפודים", "pricePerKg": 297.9, "unit": "kg", "inStock": true},
+        {"id": "sk9", "name": "שיפודי סינטה / שייטל אנגוס טרי | 8 יח׳", "category": "מבחר שיפודים", "pricePerKg": 279.9, "unit": "kg", "inStock": true},
+        {"id": "sk10", "name": "שיפודי פיקניה נברסקה | 8 יח׳", "category": "מבחר שיפודים", "pricePerKg": 305.9, "unit": "kg", "inStock": true},
+        {"id": "sk11", "name": "שיפודי פילה בקר יקיטורי | 6 יח׳", "category": "מבחר שיפודים", "pricePerKg": 439.9, "unit": "kg", "inStock": true},
+        {"id": "sk12", "name": "שיפודי פילה בקר נברסקה | 8 יח׳", "category": "מבחר שיפודים", "pricePerKg": 474.9, "unit": "kg", "inStock": true},
+        {"id": "sk13", "name": "שקדי עגל יקיטורי | 5 יח׳ (קפוא)", "category": "מבחר שיפודים", "pricePerKg": 526.9, "unit": "kg", "inStock": true},
+        {"id": "mr1", "name": "שווארמה פרגית + שומן טלה | מתובל טרי", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 157.9, "unit": "kg", "inStock": true},
+        {"id": "mr2", "name": "שווארמה עגל + שומן טלה | מתובל טרי", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 218.9, "unit": "kg", "inStock": true},
+        {"id": "mr3", "name": "דונר עגל ושומן טלה", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 235.9, "unit": "kg", "inStock": true},
+        {"id": "mr4", "name": "שווארמה אנטריקוט ארגנטינאי וליה | מתובל", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 263.9, "unit": "kg", "inStock": true},
+        {"id": "mr5", "name": "סטייק פרגית במרינדה (קלאסי / פיקנטי)", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 138.9, "unit": "kg", "inStock": true},
+        {"id": "mr6", "name": "פרגית עוף במרינדה (רצועות / קוביות)", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 130.9, "unit": "kg", "inStock": true},
+        {"id": "mr7", "name": "חזה עוף פרוס במרינדה", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 104.9, "unit": "kg", "inStock": true},
+        {"id": "mr8", "name": "כרעיים / שוקיים / ירכיים במרינדה", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 69.9, "unit": "kg", "inStock": true},
+        {"id": "mr9", "name": "כנפיים עוף במרינדה (קלאסי / חצוי / פיקנטי)", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 52.9, "unit": "kg", "inStock": true},
+        {"id": "mr10", "name": "סוכריות עוף טרי מתובל (10–12 יח׳)", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 74.9, "unit": "kg", "inStock": true},
+        {"id": "mr11", "name": "חזה הודו מתובל (ברשת / רצועות / קוביות)", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 104.9, "unit": "kg", "inStock": true},
+        {"id": "mr12", "name": "כבד עוף ופרגית מתובל להקפצה", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 96.9, "unit": "kg", "inStock": true},
+        {"id": "mr13", "name": "רצועות אנטריקוט אנגוס להקפצה", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 288.9, "unit": "kg", "inStock": true},
+        {"id": "mr14", "name": "רצועות סינטה / ביף סטרוגנוף להקפצה", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 279.9, "unit": "kg", "inStock": true},
+        {"id": "mr15", "name": "רצועות פילה בקר / ביף סטרוגנוף", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 439.9, "unit": "kg", "inStock": true},
+        {"id": "mr16", "name": "רצועות משוישות נברסקה להקפצה", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 193.9, "unit": "kg", "inStock": true},
+        {"id": "mr17", "name": "רוסטביף אנטריקוט / שייטל מתובל לתנור", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 288.9, "unit": "kg", "inStock": true},
+        {"id": "mr18", "name": "סינטה עגלה מתובלת לתנור | נתח שלם", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 279.9, "unit": "kg", "inStock": true},
+        {"id": "mr19", "name": "צלי כתף נברסקה ברשת | מתובל", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 193.9, "unit": "kg", "inStock": true},
+        {"id": "mr20", "name": "אסאדו אנגוס מתובל לתנור (ללא עצם)", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 121.9, "unit": "kg", "inStock": true},
+        {"id": "mr21", "name": "צלעות טלה טרי", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 351.9, "unit": "kg", "inStock": true},
+        {"id": "mr22", "name": "טלה טחון טרי", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 144.9, "unit": "kg", "inStock": true},
+        {"id": "mr23", "name": "טרטר פילה בקר פרימיום", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 474.9, "unit": "kg", "inStock": true},
+        {"id": "mr24", "name": "עצמות מח | טרי", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 105.9, "unit": "kg", "inStock": true},
+        {"id": "s14", "name": "סטייק סינטה אנגוס טרי", "category": "סטייקים בשר בקר", "pricePerKg": 279.9, "unit": "kg", "inStock": true},
+        {"id": "s15", "name": "סטייק סינטה נברסקה טרי", "category": "סטייקים בשר בקר", "pricePerKg": 305.9, "unit": "kg", "inStock": true},
+        {"id": "s16", "name": "סטייק סינטה שרולה צרפתי", "category": "סטייקים בשר בקר", "pricePerKg": 311.9, "unit": "kg", "inStock": true},
+        {"id": "s17", "name": "סטייק סינטה מיושן אנגוס טרי", "category": "סטייקים בשר בקר", "pricePerKg": 369.9, "unit": "kg", "inStock": true},
+        {"id": "s18", "name": "סטייק סינטה נברסקה מיושן", "category": "סטייקים בשר בקר", "pricePerKg": 399.9, "unit": "kg", "inStock": true},
+        {"id": "s19", "name": "סטייק פיקניה בלאק אנגוס טרי", "category": "סטייקים בשר בקר", "pricePerKg": 288.9, "unit": "kg", "inStock": true},
+        {"id": "s20", "name": "ראמפ סטייק / שייטל ארגנטינאי טרי", "category": "סטייקים בשר בקר", "pricePerKg": 279.9, "unit": "kg", "inStock": true},
+        {"id": "s21", "name": "סטייק שייטל נברסקה", "category": "סטייקים בשר בקר", "pricePerKg": 297.9, "unit": "kg", "inStock": true},
+        {"id": "s22", "name": "פילה בקר שרולה צרפתי (שלם / מדליונים)", "category": "סטייקים בשר בקר", "pricePerKg": 509.9, "unit": "kg", "inStock": true},
+        {"id": "k14", "name": "קבבוני עגל / כבש טרי", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 129.9, "unit": "kg", "inStock": true},
+        {"id": "k15", "name": "קבב מסעדות | 700 ג׳ (קפוא)", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 96.9, "unit": "pack", "inStock": true},
+        {"id": "k16", "name": "הקבב של סימו | 800 ג׳ (קפוא)", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 113.9, "unit": "pack", "inStock": true},
+        {"id": "k17", "name": "המבורגר שרולה צרפתי | 2 יח׳ (500 ג׳)", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 87.9, "unit": "pack", "inStock": true},
+        {"id": "k18", "name": "נקניקיות אסאדו | 800 ג׳ (קפוא)", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 109.9, "unit": "pack", "inStock": true},
+        {"id": "k19", "name": "נקניקיות הבית | אגוזי מלך וקשיו | 800 ג׳", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 109.9, "unit": "pack", "inStock": true},
+        {"id": "m18", "name": "ערק בטעמים (פסיפלורה / קוקוס-אננס / רוזטה / אשכולית)", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 95.9, "unit": "pack", "inStock": true},
+        {"id": "m19", "name": "ערק פרימיום (אספרסו / תפוח-דבש) | 750 מ״ל", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 96.9, "unit": "pack", "inStock": true},
+        {"id": "m20", "name": "ראב קייג׳ון לואיזיאנה | 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 34.9, "unit": "pack", "inStock": true},
+        {"id": "m21", "name": "ראב ברביקיו מעושן | 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 34.9, "unit": "pack", "inStock": true},
+        {"id": "m22", "name": "ראב מלח ים בנוסח גריל ארגנטינאי | 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 34.9, "unit": "pack", "inStock": true},
+        {"id": "m23", "name": "ראב גראם מסאלה | 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 34.9, "unit": "pack", "inStock": true},
+        {"id": "m24", "name": "ראב בסגנון טלה ירוק | 150 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 41.9, "unit": "pack", "inStock": true},
+        {"id": "m25", "name": "ראב טיקה טנדורי | 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 34.9, "unit": "pack", "inStock": true},
+        {"id": "m26", "name": "ראב קריבייאן ג׳רק | 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 34.9, "unit": "pack", "inStock": true},
+        {"id": "m27", "name": "שבבי מלח גורמה (מעושן / צ׳יפוטלה / לימון / תכלת) | 125 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 34.9, "unit": "pack", "inStock": true},
+        {"id": "m28", "name": "מלח סוונטי גאורגי (קלאסי / פיקנטי) | 200 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 30.9, "unit": "pack", "inStock": true},
+        {"id": "m29", "name": "מלח הימלאיה ורוד (דק / גבישי) | אגוז הכפר 300 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 25.9, "unit": "pack", "inStock": true},
+        {"id": "m31", "name": "פפריקה מתוקה אורגינלית | נעמה 400 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 39.9, "unit": "pack", "inStock": true},
+        {"id": "m32", "name": "תבלין לסטייק גריל בשר | נעמה 110 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m33", "name": "תבלין לשיפודים | נעמה 130 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m34", "name": "תבלין לפרגיות | נעמה 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m35", "name": "תבלין לקבב וקציצות | נעמה 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m36", "name": "ראס אל חנות | נעמה 90 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m37", "name": "שום ולימון | נעמה 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m38", "name": "בהרת | נעמה 85 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m39", "name": "בזאר תבלין לקציצות טריפולטאי | נעמה 90 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m40", "name": "פלפל שחור (גרוס / טחון) | נעמה 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m41", "name": "שום גבישי | נעמה 130 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m42", "name": "כמון טחון | נעמה 115 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m43", "name": "כורכום טחון | נעמה 110 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m44", "name": "פפריקה מתוקה | נעמה 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m45", "name": "סומק אסלי | נעמה 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m46", "name": "זעתר אסלי | נעמה 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m47", "name": "תבלין לחריימה | נעמה 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m48", "name": "קימל קרוויה טחון | נעמה 100 ג׳", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 17.9, "unit": "pack", "inStock": true},
+        {"id": "m49", "name": "טפרברג ויז׳ן מרלו | יין אדום יבש 750 מ״ל", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 65.9, "unit": "pack", "inStock": true},
+        {"id": "m50", "name": "יין בסגנון פורט (פינק ליידי / אפרסק / אננס / תפוח ירוק) | 750 מ״ל", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 113.9, "unit": "pack", "inStock": true},
+        {"id": "c19", "name": "בשר ראש ארגנטינאי טרי / לחי עגל (שלם / חתוך)", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 173.9, "unit": "kg", "inStock": true},
+        {"id": "mr33", "name": "דונר אנטריקוט טרי | מתובל (מבצע)", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 209.9, "unit": "kg", "inStock": true},
+        {"id": "mr25", "name": "קציצות אנטריקוט | טרי 1 ק״ג", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 193.9, "unit": "pack", "inStock": true},
+        {"id": "mr26", "name": "מרגז טריפולטאי | טרי", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 134.9, "unit": "kg", "inStock": true},
+        {"id": "mr27", "name": "ארטיק סינטה פיסטוקים | 4 יח׳", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 395.9, "unit": "kg", "inStock": true},
+        {"id": "mr28", "name": "פילה בקר שלם מתובל (עם רשת / מפולפל לתנור)", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 439.9, "unit": "kg", "inStock": true},
+        {"id": "mr30", "name": "צלעות טלה מקוצב טרי", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 395.9, "unit": "kg", "inStock": true},
+        {"id": "mr31", "name": "צלעות טלה פרימיום טרי", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 421.9, "unit": "kg", "inStock": true},
+        {"id": "mr32", "name": "כתף טלה טרי", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 219.9, "unit": "kg", "inStock": true},
+        {"id": "f31", "name": "פרוסות טונה אדומה | קפוא", "category": "בשר ודגים קפואים", "pricePerKg": 60.9, "unit": "pack", "inStock": true},
+        {"id": "c20", "name": "עגל ופרגית | טחון טרי", "category": "בקר לבישול וטחון", "pricePerKg": 103.9, "unit": "kg", "inStock": true},
+        {"id": "c21", "name": "שייטל טחון טרי", "category": "בקר לבישול וטחון", "pricePerKg": 148.9, "unit": "kg", "inStock": true},
+        {"id": "c22", "name": "אנטריקוט טחון טרי", "category": "בקר לבישול וטחון", "pricePerKg": 263.9, "unit": "kg", "inStock": true},
+        {"id": "c23", "name": "פילה מדומה טרי (שלם / פרוסות / קוביות)", "category": "בקר לבישול וטחון", "pricePerKg": 130.9, "unit": "kg", "inStock": true},
+        {"id": "c24", "name": "צלעות בקר טרי (שלם / קוביות / פרוסות)", "category": "בקר לבישול וטחון", "pricePerKg": 113.9, "unit": "kg", "inStock": true},
+        {"id": "c25", "name": "אסאדו עגל טרי | קוביות", "category": "בקר לבישול וטחון", "pricePerKg": 121.9, "unit": "kg", "inStock": true},
+        {"id": "s23", "name": "אנטריקוט ארגנטינאי PICO XXL | נתח שלם", "category": "סטייקים בשר בקר", "pricePerKg": 349.9, "unit": "kg", "inStock": true},
+        {"id": "sk14", "name": "שיפודי פילה בקר אנגוס פידלוט | 8 יח׳", "category": "מבחר שיפודים", "pricePerKg": 571.9, "unit": "kg", "inStock": true},
+        {"id": "sk15", "name": "שיפודי סינטה אנגוס פידלוט | 8 יח׳", "category": "מבחר שיפודים", "pricePerKg": 367.9, "unit": "kg", "inStock": true},
+        {"id": "sk16", "name": "שיפודי סינטה ארגנטינאית עם פיסטוק | 8 יח׳", "category": "מבחר שיפודים", "pricePerKg": 305.9, "unit": "kg", "inStock": true},
+        {"id": "sk17", "name": "שיפודי סינטה שרולה צרפתי | 8 יח׳", "category": "מבחר שיפודים", "pricePerKg": 311.9, "unit": "kg", "inStock": true},
+        {"id": "c26", "name": "רגל עגל פרוס מארגנטינה | טרי", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 127.9, "unit": "kg", "inStock": true},
+        {"id": "c27", "name": "בריסקט נברסקה | נתח שלם", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 157.9, "unit": "kg", "inStock": true},
+        {"id": "c28", "name": "צלעות נברסקה | נתח שלם", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 157.9, "unit": "kg", "inStock": true},
+        {"id": "c29", "name": "צלי כתף נברסקה | נתח שלם", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 175.9, "unit": "kg", "inStock": true},
+        {"id": "s24", "name": "פיקניה שרולה צרפתי | נתח שלם", "category": "סטייקים בשר בקר", "pricePerKg": 332.9, "unit": "kg", "inStock": true},
+        {"id": "s25", "name": "סינטה שרולה צרפתי | פרוס דק 600 ג׳", "category": "סטייקים בשר בקר", "pricePerKg": 187.9, "unit": "pack", "inStock": true},
+        {"id": "sk18", "name": "שיפודי פרגית יקיטורי מתובל טרי | 10 יח׳", "category": "מבחר שיפודים", "pricePerKg": 138.9, "unit": "kg", "inStock": true},
+        {"id": "p18", "name": "עוף שלם טרי נקי", "category": "עוף והודו טרי", "pricePerKg": 43.9, "unit": "kg", "inStock": true},
+        {"id": "c30", "name": "שריר נברסקה טרי (קוביות / טבעות)", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 157.9, "unit": "kg", "inStock": true},
+        {"id": "c31", "name": "בשר טחון | אנגוס שחור נברסקה", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 193.9, "unit": "kg", "inStock": true},
+        {"id": "c32", "name": "גולש משויש במיוחד | נברסקה", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 193.9, "unit": "kg", "inStock": true},
+        {"id": "c33", "name": "פילה מדומה נברסקה (נתח שלם / פרוסות / קוביות)", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 157.9, "unit": "kg", "inStock": true},
+        {"id": "s26", "name": "סינטה נברסקה | נתח שלם", "category": "סטייקים בשר בקר", "pricePerKg": 305.9, "unit": "kg", "inStock": true},
+        {"id": "s27", "name": "פילה בקר נברסקה | נתח שלם", "category": "סטייקים בשר בקר", "pricePerKg": 473.9, "unit": "kg", "inStock": true},
+        {"id": "s28", "name": "סטייק פיקניה נברסקה טרי", "category": "סטייקים בשר בקר", "pricePerKg": 325.9, "unit": "kg", "inStock": true},
+        {"id": "p19", "name": "חזה הודו טרי (נתח שלם / רצועות / קוביות)", "category": "עוף והודו טרי", "pricePerKg": 86.9, "unit": "kg", "inStock": true},
+        {"id": "p20", "name": "חזה עוף | על האש", "category": "עוף והודו טרי", "pricePerKg": 86.9, "unit": "kg", "inStock": true},
+        {"id": "c34", "name": "שריר פידלוט טרי", "category": "בקר לבישול וטחון", "pricePerKg": 138.9, "unit": "kg", "inStock": true},
+        {"id": "c35", "name": "חזה בקר טרי מקומי (שלם / קוביות / פרוסות)", "category": "בקר לבישול וטחון", "pricePerKg": 113.9, "unit": "kg", "inStock": true},
+        {"id": "c36", "name": "גולש עגלה טרי", "category": "בקר לבישול וטחון", "pricePerKg": 113.9, "unit": "kg", "inStock": true},
+        {"id": "c37", "name": "מכסה אנטריקוט מקומי | קוביות", "category": "בקר לבישול וטחון", "pricePerKg": 118.9, "unit": "kg", "inStock": true},
+        {"id": "c38", "name": "טחון להמבורגר עסיסי", "category": "בקר לבישול וטחון", "pricePerKg": 122.9, "unit": "kg", "inStock": true},
+        {"id": "c39", "name": "רגל עגל פרוס מקומי | טרי", "category": "בקר לבישול וטחון", "pricePerKg": 105.9, "unit": "kg", "inStock": true},
+        {"id": "s29", "name": "אנטריקוט פידלוט טרי", "category": "סטייקים בשר בקר", "pricePerKg": 341.9, "unit": "kg", "inStock": true},
+        {"id": "s30", "name": "פילה בקר אנגוס פידלוט | נתח שלם", "category": "סטייקים בשר בקר", "pricePerKg": 571.9, "unit": "kg", "inStock": true},
+        {"id": "c40", "name": "כתף עגל מרכזית מס׳ 4 טרי (נתח שלם / פרוסות / קוביות)", "category": "בקר לבישול וטחון", "pricePerKg": 130.9, "unit": "kg", "inStock": true},
+        {"id": "c41", "name": "כתף עגל ארגנטינאי מס׳ 4 | נתח שלם", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 144.9, "unit": "kg", "inStock": true},
+        {"id": "k22", "name": "המבורגר נברסקה טרי | 2 יחידות (500 ג׳)", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 78.9, "unit": "pack", "inStock": true},
+        {"id": "k23", "name": "המבורגר נברסקה טרי | 4 יחידות (1 ק״ג)", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 148.9, "unit": "pack", "inStock": true},
+        {"id": "k24", "name": "המבורגר שרולה צרפתי | 4 יחידות (1 ק״ג)", "category": "קבבים, המבורגרים ונקניקיות", "pricePerKg": 157.9, "unit": "pack", "inStock": true},
+        {"id": "f32", "name": "פילה ברבוניה | 2 מארזים", "category": "בשר ודגים קפואים", "pricePerKg": 100.9, "unit": "kg", "inStock": true},
+        {"id": "m51", "name": "אורז בסמטי DAAWAT", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 22.9, "unit": "pack", "inStock": true},
+        {"id": "m52", "name": "בורגול עם עדשים | פרג (500 ג׳)", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 34.9, "unit": "pack", "inStock": true},
+        {"id": "m53", "name": "רשת צלייה למנגל", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 43.9, "unit": "unit", "inStock": true},
+        {"id": "m54", "name": "מנגל פחמים מתכתי", "category": "מזווה, תבלינים, יינות ופחמים", "pricePerKg": 47.9, "unit": "unit", "inStock": true},
+        {"id": "s31", "name": "דנוור קאט טרי (פרוס לסטייקים / שלם)", "category": "סטייקים בשר בקר", "pricePerKg": 209.9, "unit": "kg", "inStock": true},
+        {"id": "s32", "name": "דנוור ארגנטינאי טרי (פרוס / שלם)", "category": "סטייקים בשר בקר", "pricePerKg": 218.9, "unit": "kg", "inStock": true},
+        {"id": "s33", "name": "דנוור קאט נברסקה | פרוס לסטייקים", "category": "סטייקים בשר בקר", "pricePerKg": 262.9, "unit": "kg", "inStock": true},
+        {"id": "c42", "name": "דלמוניקו נברסקה טרי | פרוס לסטייקים", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 184.9, "unit": "kg", "inStock": true},
+        {"id": "c43", "name": "אסאדו נברסקה | נתח שלם / קוביות / פרוסות (ללא עצם)", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 157.9, "unit": "kg", "inStock": true},
+        {"id": "c44", "name": "אונטריב בלאק אנגוס | נתח שלם", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 158.9, "unit": "kg", "inStock": true},
+        {"id": "c45", "name": "כתף עגל נברסקה | נתח שלם", "category": "בשר בקר פרימיום לבישול", "pricePerKg": 157.9, "unit": "kg", "inStock": true},
+        {"id": "c46", "name": "אסאדו עגל טרי | נתח שלם (ללא עצם)", "category": "בקר לבישול וטחון", "pricePerKg": 122.9, "unit": "kg", "inStock": true},
+        {"id": "s34", "name": "פיקניה נברסקה | נתח שלם", "category": "סטייקים בשר בקר", "pricePerKg": 305.9, "unit": "kg", "inStock": true},
+        {"id": "s35", "name": "סטייק פיקניה מיושן אנגוס טרי", "category": "סטייקים בשר בקר", "pricePerKg": 324.9, "unit": "kg", "inStock": true},
+        {"id": "s36", "name": "סטייק פיקניה פידלוט אנגוס טרי", "category": "סטייקים בשר בקר", "pricePerKg": 324.9, "unit": "kg", "inStock": true},
+        {"id": "s37", "name": "סטייק פיקניה הולשטיין טרי", "category": "סטייקים בשר בקר", "pricePerKg": 305.9, "unit": "kg", "inStock": true},
+        {"id": "s38", "name": "אנטריקוט ארגנטינאי ״מטורף״ | נתח שלם", "category": "סטייקים בשר בקר", "pricePerKg": 349.9, "unit": "kg", "inStock": true},
+        {"id": "s39", "name": "שייטל אנגוס טרי | פרוס לסטייקים", "category": "סטייקים בשר בקר", "pricePerKg": 279.9, "unit": "kg", "inStock": true},
+        {"id": "sk19", "name": "שיפודי פיקניה אנגוס טרי | 8 יחידות", "category": "מבחר שיפודים", "pricePerKg": 279.9, "unit": "kg", "inStock": true},
+        {"id": "sk20", "name": "שיפודי פיקניה שרולה צרפתי | 6 שיפודים", "category": "מבחר שיפודים", "pricePerKg": 332.9, "unit": "kg", "inStock": true},
+        {"id": "mr34", "name": "חטיפי אסאדו ארגנטינאי לתנור | מתובל טרי", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 157.9, "unit": "kg", "inStock": true}
       ];
 
       const INITIAL_ORDERS = [
-        {
-          id: 'ord-492',
-          number: '#492',
-          customer: 'מיכל ל.',
-          phone: '054-7218830',
-          address: 'כצנלסון 84, דירה 6, גבעתיים',
-          deliveryType: 'delivery',
-          deliveryLabel: 'משלוח אטליז',
-          deliveryWindow: 'חלוקה 17:00–20:00',
-          paymentMethod: 'אשראי 3DS • J5 (+20%)',
-          status: 'new',
-          notes: 'בבקשה לארוז כל נתח בנפרד בוואקום',
-          items: [
-            {
-              id: 'i1',
-              productId: 'p1',
-              name: 'אנטריקוט מיושן פרימיום',
-              cutBadge: '2 סטייקים • 500 גרם',
-              isSteak: true,
-              pricePerKg: 219,
-              orderedKg: 0.500,
-              actualKg: 0.500,
-              weighed: false,
-              outOfStock: false
-            },
-            {
-              id: 'i2',
-              productId: 'p9',
-              name: 'בשר בקר טחון טרי',
-              cutBadge: 'טחון גס פעם אחת',
-              isSteak: false,
-              pricePerKg: 79,
-              orderedKg: 1.000,
-              actualKg: 1.000,
-              weighed: false,
-              outOfStock: false
-            }
-          ]
-        },
-        {
-          id: 'ord-491',
-          number: '#491',
-          customer: 'יוסי כ.',
-          phone: '052-3910445',
-          address: 'איסוף עצמי מהדלפק',
-          deliveryType: 'pickup',
-          deliveryLabel: 'איסוף עצמי',
-          deliveryWindow: 'איסוף 14:00–17:00',
-          paymentMethod: 'Apple Pay • J5 (+20%)',
-          status: 'picking',
-          notes: 'מגיע עם הרכב, אתקשר כשאני בחוץ',
-          items: [
-            {
-              id: 'i4',
-              productId: 'p1',
-              name: 'אנטריקוט מיושן פרימיום',
-              cutBadge: 'סטייק 1 • 300 גרם',
-              isSteak: true,
-              pricePerKg: 219,
-              orderedKg: 0.300,
-              actualKg: 0.315,
-              weighed: true,
-              outOfStock: false
-            },
-            {
-              id: 'i5',
-              productId: 'p2',
-              name: 'סינטה מיושנת טרייה',
-              cutBadge: '2 סטייקים • 500 גרם',
-              isSteak: true,
-              pricePerKg: 189,
-              orderedKg: 0.500,
-              actualKg: 0.500,
-              weighed: false,
-              outOfStock: false
-            }
-          ]
-        },
-        {
-          id: 'ord-489',
-          number: '#489',
-          customer: 'ארז ד.',
-          phone: '050-6881209',
-          address: 'ויצמן 22, גבעתיים',
-          deliveryType: 'delivery',
-          deliveryLabel: 'משלוח אטליז',
-          deliveryWindow: 'חלוקה 17:00–20:00',
-          paymentMethod: 'חויב סופית (J5)',
-          status: 'ready',
-          notes: 'קוד לבניין 1234*',
-          items: [
-            {
-              id: 'i6',
-              productId: 'p3',
-              name: 'פילה בקר טרי',
-              cutBadge: '3 סטייקים • 900 גרם',
-              isSteak: true,
-              pricePerKg: 289,
-              orderedKg: 0.900,
-              actualKg: 0.935,
-              weighed: true,
-              outOfStock: false
-            },
-            {
-              id: 'i7',
-              productId: 'p17',
-              name: 'שוקיים עוף טרי נקי',
-              cutBadge: 'בלי עור',
-              isSteak: false,
-              pricePerKg: 49,
-              orderedKg: 2.000,
-              actualKg: 2.045,
-              weighed: true,
-              outOfStock: false
-            }
-          ]
-        },
-        {
-          id: 'ord-487',
-          number: '#487',
-          customer: 'דנה ש.',
-          phone: '053-4429180',
-          address: 'שינקין 41, גבעתיים',
-          deliveryType: 'delivery',
-          deliveryLabel: 'משלוח אטליז',
-          deliveryWindow: 'חלוקה 14:00–17:00',
-          paymentMethod: 'Bit • חויב',
-          status: 'delivery',
-          notes: 'להשאיר ליד הדלת ולשלוח הודעה',
-          items: [
-            {
-              id: 'i8',
-              productId: 'p15',
-              name: 'חזה עוף טרי',
-              cutBadge: 'פרוס לשניצלים',
-              isSteak: false,
-              pricePerKg: 59,
-              orderedKg: 1.500,
-              actualKg: 1.525,
-              weighed: true,
-              outOfStock: false
-            },
-            {
-              id: 'i9',
-              productId: 'p16',
-              name: 'פרגיות טריות',
-              cutBadge: 'חתוך לקוביות לשיפודים',
-              isSteak: false,
-              pricePerKg: 84,
-              orderedKg: 1.000,
-              actualKg: 1.030,
-              weighed: true,
-              outOfStock: false
-            }
-          ]
-        }
-      ];
+  {
+    "id": "ord-492",
+    "number": "#492",
+    "customer": "מיכל ל.",
+    "phone": "054-7218830",
+    "address": "כצנלסון 84, דירה 6, גבעתיים",
+    "deliveryType": "delivery",
+    "deliveryLabel": "משלוח אטליז",
+    "deliveryWindow": "חלוקה 17:00–20:00",
+    "paymentMethod": "אשראי 3DS • J5 (+20%)",
+    "status": "new",
+    "notes": "בבקשה לארוז כל נתח בנפרד בוואקום",
+    "items": [
+      {
+        "id": "i1",
+        "productId": "s1",
+        "name": "סטייק אנטריקוט טרי",
+        "cutBadge": "2 סטייקים • 500 גרם",
+        "isSteak": true,
+        "pricePerKg": 323.9,
+        "orderedKg": 0.5,
+        "actualKg": 0.5,
+        "weighed": false,
+        "outOfStock": false
+      },
+      {
+        "id": "i2",
+        "productId": "c1",
+        "name": "בקר טחון טרי",
+        "cutBadge": "טחון גס פעם אחת",
+        "isSteak": false,
+        "pricePerKg": 103.9,
+        "orderedKg": 1.0,
+        "actualKg": 1.0,
+        "weighed": false,
+        "outOfStock": false
+      }
+    ]
+  },
+  {
+    "id": "ord-491",
+    "number": "#491",
+    "customer": "יוסי כ.",
+    "phone": "052-3910445",
+    "address": "איסוף עצמי מהדלפק",
+    "deliveryType": "pickup",
+    "deliveryLabel": "איסוף עצמי",
+    "deliveryWindow": "איסוף 14:00–17:00",
+    "paymentMethod": "Apple Pay • J5 (+20%)",
+    "status": "picking",
+    "notes": "מגיע עם הרכב, אתקשר כשאני בחוץ",
+    "items": [
+      {
+        "id": "i4",
+        "productId": "s1",
+        "name": "סטייק אנטריקוט טרי",
+        "cutBadge": "סטייק 1 • 300 גרם",
+        "isSteak": true,
+        "pricePerKg": 323.9,
+        "orderedKg": 0.3,
+        "actualKg": 0.315,
+        "weighed": true,
+        "outOfStock": false
+      },
+      {
+        "id": "i5",
+        "productId": "s14",
+        "name": "סטייק סינטה אנגוס טרי",
+        "cutBadge": "2 סטייקים • 500 גרם",
+        "isSteak": true,
+        "pricePerKg": 279.9,
+        "orderedKg": 0.5,
+        "actualKg": 0.5,
+        "weighed": false,
+        "outOfStock": false
+      }
+    ]
+  },
+  {
+    "id": "ord-489",
+    "number": "#489",
+    "customer": "ארז ד.",
+    "phone": "050-6881209",
+    "address": "ויצמן 22, גבעתיים",
+    "deliveryType": "delivery",
+    "deliveryLabel": "משלוח אטליז",
+    "deliveryWindow": "חלוקה 17:00–20:00",
+    "paymentMethod": "חויב סופית (J5)",
+    "status": "ready",
+    "notes": "קוד לבניין 1234*",
+    "items": [
+      {
+        "id": "i6",
+        "productId": "s9",
+        "name": "מדליוני פילה בקר טרי",
+        "cutBadge": "3 סטייקים • 900 גרם",
+        "isSteak": true,
+        "pricePerKg": 439.9,
+        "orderedKg": 0.9,
+        "actualKg": 0.935,
+        "weighed": true,
+        "outOfStock": false
+      },
+      {
+        "id": "i7",
+        "productId": "p10",
+        "name": "שוקיים | 10–12 יחידות | נקי",
+        "cutBadge": "בלי עור",
+        "isSteak": false,
+        "pricePerKg": 58.9,
+        "orderedKg": 2.0,
+        "actualKg": 2.045,
+        "weighed": true,
+        "outOfStock": false
+      }
+    ]
+  },
+  {
+    "id": "ord-487",
+    "number": "#487",
+    "customer": "דנה ש.",
+    "phone": "053-4429180",
+    "address": "שינקין 41, גבעתיים",
+    "deliveryType": "delivery",
+    "deliveryLabel": "משלוח אטליז",
+    "deliveryWindow": "חלוקה 14:00–17:00",
+    "paymentMethod": "Bit • חויב",
+    "status": "delivery",
+    "notes": "להשאיר ליד הדלת ולשלוח הודעה",
+    "items": [
+      {
+        "id": "i8",
+        "productId": "p5",
+        "name": "חזה עוף שלם נקי",
+        "cutBadge": "פרוס לשניצלים",
+        "isSteak": false,
+        "pricePerKg": 86.9,
+        "orderedKg": 1.5,
+        "actualKg": 1.525,
+        "weighed": true,
+        "outOfStock": false
+      },
+      {
+        "id": "i9",
+        "productId": "p2",
+        "name": "סטייק פרגית טרי",
+        "cutBadge": "חתוך לקוביות לשיפודים",
+        "isSteak": false,
+        "pricePerKg": 129.9,
+        "orderedKg": 1.0,
+        "actualKg": 1.03,
+        "weighed": true,
+        "outOfStock": false
+      }
+    ]
+  }
+];
 
       const SAMPLE_INCOMING_POOL = [
-        {
-          customer: 'איתי מ.',
-          phone: '054-9023311',
-          address: 'בורוכוב 19, גבעתיים',
-          deliveryType: 'delivery',
-          deliveryLabel: 'משלוח אטליז',
-          deliveryWindow: 'חלוקה 17:00–20:00',
-          paymentMethod: 'אשראי 3DS • J5 (+20%)',
-          notes: 'תודה אלופים!',
-          items: [
-            { productId: 'p1', name: 'אנטריקוט מיושן פרימיום', cutBadge: 'סטייק 1 • 300 גרם', isSteak: true, pricePerKg: 219, orderedKg: 0.300 },
-            { productId: 'p2', name: 'סינטה מיושנת טרייה', cutBadge: '2 סטייקים • 500 גרם', isSteak: true, pricePerKg: 189, orderedKg: 0.500 },
-            { productId: 'p10', name: 'קבב רוני הביתי', cutBadge: 'מגש • 1 ק״ג', isSteak: false, pricePerKg: 89, orderedKg: 1.000 }
-          ]
-        },
-        {
-          customer: 'נועה ב.',
-          phone: '052-8817623',
-          address: 'איסוף עצמי מהדלפק',
-          deliveryType: 'pickup',
-          deliveryLabel: 'איסוף עצמי',
-          deliveryWindow: 'איסוף 14:00–17:00',
-          paymentMethod: 'Google Pay • J5 (+20%)',
-          notes: 'מגיעה אחה״צ',
-          items: [
-            { productId: 'p6', name: 'צלעות מס׳ 2 נברסקה', cutBadge: 'חתוך לקוביות לבישול', isSteak: false, pricePerKg: 119, orderedKg: 1.500 },
-            { productId: 'p18', name: 'כרעיים עוף טרי', cutBadge: 'חצוי לשוק וירך', isSteak: false, pricePerKg: 46, orderedKg: 1.500 }
-          ]
-        }
-      ];
+  {
+    "customer": "איתי מ.",
+    "phone": "054-9023311",
+    "address": "בורוכוב 19, גבעתיים",
+    "deliveryType": "delivery",
+    "deliveryLabel": "משלוח אטליז",
+    "deliveryWindow": "חלוקה 17:00–20:00",
+    "paymentMethod": "אשראי 3DS • J5 (+20%)",
+    "notes": "תודה אלופים!",
+    "items": [
+      {
+        "productId": "s1",
+        "name": "סטייק אנטריקוט טרי",
+        "cutBadge": "סטייק 1 • 300 גרם",
+        "isSteak": true,
+        "pricePerKg": 323.9,
+        "orderedKg": 0.3
+      },
+      {
+        "productId": "s14",
+        "name": "סטייק סינטה אנגוס טרי",
+        "cutBadge": "2 סטייקים • 500 גרם",
+        "isSteak": true,
+        "pricePerKg": 279.9,
+        "orderedKg": 0.5
+      },
+      {
+        "productId": "k1",
+        "name": "קבב עגל בלאק אנגוס טרי",
+        "cutBadge": "מגש • 1 ק״ג",
+        "isSteak": false,
+        "pricePerKg": 157.9,
+        "orderedKg": 1.0
+      }
+    ]
+  },
+  {
+    "customer": "נועה ב.",
+    "phone": "052-8817623",
+    "address": "איסוף עצמי מהדלפק",
+    "deliveryType": "pickup",
+    "deliveryLabel": "איסוף עצמי",
+    "deliveryWindow": "איסוף 14:00–17:00",
+    "paymentMethod": "Google Pay • J5 (+20%)",
+    "notes": "מגיעה אחה״צ",
+    "items": [
+      {
+        "productId": "s3",
+        "name": "אנטריקוט בלאק אנגוס נברסקה",
+        "cutBadge": "חתוך לקוביות לבישול",
+        "isSteak": false,
+        "pricePerKg": 358.9,
+        "orderedKg": 1.5
+      },
+      {
+        "productId": "p3",
+        "name": "כרעיים | 4–5 יחידות | נקי | חתוך",
+        "cutBadge": "חצוי לשוק וירך",
+        "isSteak": false,
+        "pricePerKg": 60.9,
+        "orderedKg": 1.5
+      }
+    ]
+  }
+];
 
       let state = {
         activeTab: 'picking',
@@ -779,6 +1193,12 @@
         }
         state.orders = JSON.parse(JSON.stringify(INITIAL_ORDERS));
         state.catalog = JSON.parse(JSON.stringify(INITIAL_CATALOG));
+        try {
+          const sharedOos = JSON.parse(localStorage.getItem(SHARED_OOS_KEY) || '{}');
+          if (sharedOos && typeof sharedOos === 'object') {
+            state.catalog.forEach(p => { if (sharedOos[p.id]) p.inStock = false; });
+          }
+        } catch {}
         state.expandedOrderIds = { 'ord-491': true };
       }
 
@@ -903,7 +1323,7 @@
 
       // --- Catalog / Stock Manager ---
       function renderCatalog() {
-        const categories = ['הכל', 'אזל מהמלאי', 'סטייקים', 'בקר טרי', 'על האש וטחון', 'טלה', 'עופות'];
+        const categories = ["הכל", "אזל מהמלאי", "מארזי VIP וסופ״ש", "מבצעים", "בשר בקר פרימיום לבישול", "סטייקים בשר בקר", "עוף והודו טרי", "בקר לבישול וטחון", "קבבים, המבורגרים ונקניקיות", "מבחר שיפודים", "מתובלים, שווארמה ולהקפצה", "בשר ודגים קפואים", "מזווה, תבלינים, יינות ופחמים"];
         const outCount = state.catalog.filter(p => !p.inStock).length;
 
         document.getElementById('catalogSummaryLine').textContent = outCount > 0
@@ -943,7 +1363,7 @@
                     ${!on ? '<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#FEE2E2] text-[#B91C1C]">אזל באתר</span>' : ''}
                   </div>
                   <p class="font-extrabold text-[15px] ${on ? 'text-[#202125]' : 'text-[#6B7280] line-through'} mt-1 truncate">${prod.name}</p>
-                  <p class="text-[12.5px] font-bold text-[#6B7280]">${prod.pricePerKg} ₪ / ק״ג</p>
+                  <p class="text-[12.5px] font-bold text-[#6B7280]">${prod.pricePerKg} ₪ / ${prod.unit === 'pack' ? 'מארז' : 'ק״ג'}</p>
                 </div>
                 <button data-toggle-prod="${prod.id}" type="button" aria-label="החלף מצב מלאי" class="stock-switch ${on ? 'bg-[#1EC92E]' : 'bg-[#D1D5DB]'}">
                   <span class="stock-switch-knob" style="transform: translateX(${on ? '-3px' : '-23px'}); left: 26px;"></span>
@@ -1115,6 +1535,240 @@
       }
 
       // --- Thermal Sticker Modal ---
+
+      const SHARED_ORDERS_KEY = 'atliz_roni_shared_orders_v1';
+      const SHARED_OOS_KEY = 'atliz_roni_oos_v1';
+      let currentInvoiceOrderId = null;
+
+      function nextInvoiceNumber() {
+        const nums = state.orders
+          .map(o => Number(o.invoice?.invoiceNumber || 0))
+          .filter(n => !isNaN(n) && n >= 10000);
+        return String(nums.length ? Math.max(...nums) + 1 : 10001);
+      }
+
+      function buildLocalInvoice(order, totalAmount) {
+        const total = Number(totalAmount.toFixed(2));
+        const netAmount = Number((total / 1.18).toFixed(2));
+        const vatAmount = Number((total - netAmount).toFixed(2));
+        return {
+          invoiceNumber: nextInvoiceNumber(),
+          provider: 'demo',
+          pdfUrl: '',
+          issuedAt: new Date().toISOString(),
+          vatRate: 0.18,
+          netAmount,
+          vatAmount,
+          totalAmount: total,
+          captureRef: 'CAP-J5-' + Math.floor(10000 + Math.random() * 90000),
+          whatsappSent: false
+        };
+      }
+
+      function buildInvoiceWhatsAppUrl(order) {
+        const digits = String(order.phone || '').replace(/\D/g, '');
+        const intl = digits.startsWith('972') ? digits : (digits.startsWith('0') ? '972' + digits.slice(1) : digits);
+        const total = calcOrderTotal(order, false);
+        const inv = order.invoice || buildLocalInvoice(order, total);
+        const itemLines = order.items
+          .filter(i => !i.outOfStock)
+          .map(i => `• ${i.name} (${formatKg(i.actualKg)} ק״ג) — ${formatILS(i.actualKg * i.pricePerKg)}`)
+          .join('\n');
+        const msg = [
+          'בס״ד',
+          `שלום ${order.customer}! 🥩`,
+          `הזמנה ${order.number} מאטליז רוני נשקלה ומוכנה!`,
+          '',
+          itemLines,
+          '',
+          `💳 סכום סופי שחויב (J5): ${formatILS(inv.totalAmount)} (כולל מע״מ 18%)`,
+          `🧾 חשבונית מס קבלה מס׳ #${inv.invoiceNumber}`,
+          inv.pdfUrl ? `📄 לצפייה בחשבונית: ${inv.pdfUrl}` : '',
+          'תודה שבחרתם באטליז רוני — כצנלסון 139, גבעתיים.'
+        ].filter(Boolean).join('\n');
+        return `https://wa.me/${intl}?text=${encodeURIComponent(msg)}`;
+      }
+
+      function openInvoiceModal(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        const total = calcOrderTotal(order, false);
+        if (!order.invoice) {
+          order.invoice = buildLocalInvoice(order, total);
+          saveState();
+        }
+        currentInvoiceOrderId = orderId;
+        const inv = order.invoice;
+        document.getElementById('invNumber').textContent = '#' + inv.invoiceNumber;
+        document.getElementById('invDate').textContent = new Date(inv.issuedAt).toLocaleString('he-IL', {
+          day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        document.getElementById('invCustomer').textContent = order.customer;
+        document.getElementById('invPhone').textContent = order.phone;
+        document.getElementById('invAddress').textContent = `${order.address} (${order.deliveryWindow})`;
+        document.getElementById('invOrderNum').textContent = order.number;
+        document.getElementById('invCaptureRef').textContent = inv.captureRef || 'J5-OK';
+        document.getElementById('invItemsList').innerHTML = order.items.filter(i => !i.outOfStock).map(i => `
+          <div class="grid grid-cols-12 items-center py-2 gap-1">
+            <div class="col-span-6">
+              <p class="font-bold text-[#202125] leading-snug">${i.name}</p>
+              <p class="text-[10.5px] text-[#6B7280]">${i.cutBadge}</p>
+            </div>
+            <div class="col-span-3 text-center font-bold tabular-nums">${formatKg(i.actualKg)} ק״ג</div>
+            <div class="col-span-3 text-left font-black tabular-nums">${formatILS(i.actualKg * i.pricePerKg)}</div>
+          </div>
+        `).join('');
+        document.getElementById('invNetTotal').textContent = formatILS(inv.netAmount);
+        document.getElementById('invVatTotal').textContent = formatILS(inv.vatAmount);
+        document.getElementById('invGrandTotal').textContent = formatILS(inv.totalAmount);
+        document.getElementById('invModeNote').textContent = inv.provider === 'morning'
+          ? 'חשבונית רשמית הופקה דרך Morning (חשבונית ירוקה)'
+          : 'תצוגת חשבונית • בחיבור Morning/סליקה ב-Vercel תופק חשבונית חתומה אוטומטית';
+        document.getElementById('invoiceModal').classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      function renderInvoicesHistory() {
+        const invoicedOrders = state.orders.filter(o => o.invoice);
+        const sumTotal = invoicedOrders.reduce((s, o) => s + Number(o.invoice.totalAmount || 0), 0);
+        document.getElementById('invoicesHistorySummary').textContent =
+          `${invoicedOrders.length} חשבוניות • סה״כ ${formatILS(sumTotal)} (כולל מע״מ)`;
+        const container = document.getElementById('invoicesHistoryList');
+        if (!invoicedOrders.length) {
+          container.innerHTML = `
+            <div class="text-center py-12 text-[#6B7280]">
+              <p class="font-extrabold text-[15px] text-[#202125]">עדיין לא הופקו חשבוניות היום</p>
+              <p class="text-[13px] mt-1">בסיום ליקוט וחיוב J5, החשבונית תופיע כאן אוטומטית.</p>
+            </div>`;
+          return;
+        }
+        container.innerHTML = invoicedOrders.map(o => `
+          <div class="bg-white rounded-xl p-3.5 border border-[#EAECEF] flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="bg-[#DCFCE7] text-[#15803D] font-black text-[12px] px-2 py-0.5 rounded-md">#${o.invoice.invoiceNumber}</span>
+                <span class="font-black text-[14.5px] text-[#202125]">${o.customer}</span>
+              </div>
+              <p class="text-[12px] text-[#6B7280] mt-0.5">הזמנה ${o.number} • ${formatILS(o.invoice.totalAmount)} • מע״מ ${formatILS(o.invoice.vatAmount)}</p>
+            </div>
+            <button data-open-inv-order="${o.id}" type="button" class="px-3 py-2 rounded-lg bg-[#202125] hover:bg-black text-white font-bold text-[12px] shrink-0">
+              צפה
+            </button>
+          </div>
+        `).join('');
+      }
+
+      function syncStockToStorefront(changedProd, restoreAll, storeOnlineOverride) {
+        try {
+          const oosMap = JSON.parse(localStorage.getItem(SHARED_OOS_KEY) || '{}');
+          if (restoreAll) {
+            state.catalog.forEach(p => { delete oosMap[p.id]; });
+          } else if (changedProd) {
+            if (changedProd.inStock) delete oosMap[changedProd.id];
+            else oosMap[changedProd.id] = true;
+          }
+          localStorage.setItem(SHARED_OOS_KEY, JSON.stringify(oosMap));
+        } catch {}
+        if (window.location.protocol.startsWith('http')) {
+          const payload = typeof storeOnlineOverride === 'boolean'
+            ? { storeOnline: storeOnlineOverride }
+            : restoreAll
+              ? { restoreAll: true }
+              : {
+                  productId: changedProd.id,
+                  name: changedProd.name,
+                  category: changedProd.category,
+                  pricePerKg: changedProd.pricePerKg,
+                  inStock: changedProd.inStock
+                };
+          fetch('/api/products-stock', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }).catch(() => {});
+        }
+      }
+
+      function ingestSharedOrders() {
+        try {
+          const shared = JSON.parse(localStorage.getItem(SHARED_ORDERS_KEY) || '[]');
+          if (!Array.isArray(shared) || !shared.length) return;
+          let added = 0;
+          shared.forEach(ext => {
+            if (!state.orders.some(o => o.id === ext.id || o.number === ext.number)) {
+              state.orders.unshift(ext);
+              added++;
+            }
+          });
+          if (added > 0) {
+            state.activeTab = 'new';
+            saveState();
+            playChime('new');
+            render();
+            showToast(`🔔 התקבלו ${added} הזמנות חדשות מהאתר!`, 'info');
+          }
+        } catch {}
+      }
+
+      async function pollLiveOrdersApi() {
+        if (!window.location.protocol.startsWith('http')) return;
+        try {
+          const res = await fetch('/api/orders');
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.mode !== 'live' || !Array.isArray(data.orders)) return;
+          let added = 0;
+          data.orders.forEach(row => {
+            if (state.orders.some(o => o.id === row.id || o.number === row.order_number)) return;
+            const mapped = {
+              id: row.id,
+              number: row.order_number,
+              customer: row.customer_name,
+              phone: row.customer_phone,
+              deliveryType: row.delivery_type || 'delivery',
+              deliveryLabel: row.delivery_type === 'pickup' ? 'איסוף עצמי' : 'משלוח אטליז',
+              deliveryWindow: row.delivery_window || 'חלוקה 14:00–17:00',
+              address: row.address || '',
+              notes: row.notes || '',
+              status: row.status || 'new',
+              paymentMethod: row.payment_method || 'אשראי • J5',
+              j5AuthCode: row.j5_auth_code || '',
+              j5MaxAmount: Number(row.j5_max_amount || 0),
+              invoice: row.invoices?.[0] ? {
+                invoiceNumber: String(row.invoices[0].invoice_number),
+                provider: row.invoices[0].provider,
+                pdfUrl: row.invoices[0].pdf_url || '',
+                issuedAt: row.invoices[0].issued_at,
+                vatRate: Number(row.invoices[0].vat_rate || 0.18),
+                netAmount: Number(row.invoices[0].net_amount || 0),
+                vatAmount: Number(row.invoices[0].vat_amount || 0),
+                totalAmount: Number(row.invoices[0].total_amount || 0),
+                captureRef: row.invoices[0].j5_capture_ref || ''
+              } : null,
+              items: (row.order_items || []).map(it => ({
+                id: it.id,
+                productId: it.product_id,
+                name: it.name,
+                cutBadge: it.cut_badge || '',
+                pricePerKg: Number(it.price_per_kg || 0),
+                orderedKg: Number(it.ordered_kg || 0.5),
+                actualKg: Number(it.actual_kg || it.ordered_kg || 0.5),
+                weighed: !!it.weighed,
+                outOfStock: !!it.out_of_stock
+              }))
+            };
+            state.orders.unshift(mapped);
+            added++;
+          });
+          if (added > 0) {
+            saveState();
+            playChime('new');
+            render();
+            showToast(`🔔 התקבלו ${added} הזמנות חדשות מהאתר!`, 'info');
+          }
+        } catch {}
+      }
+
       function openStickerModal(orderId) {
         const order = state.orders.find(o => o.id === orderId);
         if (!order) return;
@@ -1324,7 +1978,7 @@
                   <span>${diff >= 0 ? '+' : ''}${formatILS(diff)}</span>
                 </div>
                 <button data-action="finish-picking" data-order-id="${order.id}" type="button" class="w-full py-3.5 rounded-xl ${allWeighed ? 'bg-[#1EC92E] hover:bg-[#16A34A]' : 'bg-[#009DE0] hover:bg-[#0082BA]'} text-white font-black text-[15.5px] transition shadow-sm">
-                  סיים ליקוט וחייב סופית (${formatILS(total)})
+                  סיים ליקוט, חייב סופית והפק חשבונית (${formatILS(total)})
                 </button>
               </div>
             `;
@@ -1335,14 +1989,18 @@
                 <button data-action="dispatch-order" data-order-id="${order.id}" type="button" class="w-full py-3.5 rounded-xl bg-[#009DE0] hover:bg-[#0082BA] text-white font-black text-[15.5px] transition shadow-sm">
                   ${btnLabel}
                 </button>
-                <div class="grid grid-cols-2 gap-2">
-                  <button data-action="print-sticker" data-order-id="${order.id}" type="button" class="py-2.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#202125] font-extrabold text-[13px] transition flex items-center justify-center gap-1.5 border border-[#D1D5DB]">
-                    <i data-lucide="printer" class="w-4 h-4"></i>
-                    הדפס מדבקה
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button data-action="view-invoice" data-order-id="${order.id}" type="button" class="py-2.5 rounded-xl bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#15803D] font-extrabold text-[12px] transition flex items-center justify-center gap-1 border border-[#86EFAC]">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    חשבונית
                   </button>
-                  <button data-action="whatsapp-customer" data-order-id="${order.id}" type="button" class="py-2.5 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#047857] font-extrabold text-[13px] transition flex items-center justify-center gap-1.5 border border-[#A7F3D0]">
-                    <i data-lucide="message-circle" class="w-4 h-4"></i>
-                    וואטסאפ ללקוח
+                  <button data-action="print-sticker" data-order-id="${order.id}" type="button" class="py-2.5 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#202125] font-extrabold text-[12px] transition flex items-center justify-center gap-1 border border-[#D1D5DB]">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    מדבקה
+                  </button>
+                  <button data-action="whatsapp-customer" data-order-id="${order.id}" type="button" class="py-2.5 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#047857] font-extrabold text-[12px] transition flex items-center justify-center gap-1 border border-[#A7F3D0]">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    וואטסאפ
                   </button>
                 </div>
               </div>
@@ -1350,8 +2008,12 @@
           } else if (order.status === 'delivery') {
             actionButtons = `
               <div class="flex gap-2 mt-3.5">
-                <button data-action="complete-delivery" data-order-id="${order.id}" type="button" class="flex-1 py-3.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-[15.5px] transition shadow-sm">
+                <button data-action="complete-delivery" data-order-id="${order.id}" type="button" class="flex-1 py-3.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-[15px] transition shadow-sm">
                   סמן הזמנה כנמסרה ✓
+                </button>
+                <button data-action="view-invoice" data-order-id="${order.id}" type="button" class="px-3.5 py-3.5 rounded-xl bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#15803D] font-extrabold text-[13px] border border-[#86EFAC] flex items-center gap-1">
+                  <i data-lucide="file-text" class="w-4 h-4"></i>
+                  חשבונית
                 </button>
               </div>
             `;
@@ -1416,6 +2078,12 @@
                       <i data-lucide="truck" class="w-3.5 h-3.5"></i>
                       <span>${order.deliveryWindow}</span>
                     </span>
+                    ${order.invoice ? `
+                      <span class="inline-flex items-center gap-1 bg-[#DCFCE7] text-[#15803D] px-2 py-1 rounded-lg text-[11.5px] font-extrabold">
+                        <i data-lucide="receipt" class="w-3 h-3"></i>
+                        <span>חשבונית #${order.invoice.invoiceNumber}</span>
+                      </span>
+                    ` : ''}
                   </div>
                 </div>
 
@@ -1514,6 +2182,9 @@
         document.getElementById('statTotalOrders').textContent = state.orders.length;
         const totalRev = state.orders.reduce((s, o) => s + calcOrderTotal(o, false), 0);
         document.getElementById('statTotalRevenue').textContent = `${Math.round(totalRev).toLocaleString('he-IL')} ₪`;
+        const invCount = state.orders.filter(o => o.invoice).length;
+        const invLbl = document.getElementById('drawerInvoicesCountLabel');
+        if (invLbl) invLbl.textContent = `${invCount} חשבוניות הופקו היום`;
         const soundLbl = document.getElementById('drawerSoundLabel');
         soundLbl.textContent = state.soundEnabled ? 'פעיל' : 'מושתק';
         soundLbl.className = state.soundEnabled
@@ -1593,7 +2264,7 @@
         } else if (action === 'finish-picking') {
           e.stopPropagation();
           const finalTotal = calcOrderTotal(order, false);
-          const maxHold = calcOrderTotal(order, true) * 1.20;
+          const maxHold = order.j5MaxAmount || (calcOrderTotal(order, true) * 1.20);
           if (finalTotal > maxHold + 0.01) {
             showToast(`שים לב: הסכום חורג ממסגרת ה-J5 (${formatILS(maxHold)})`, 'warn');
             return;
@@ -1601,13 +2272,38 @@
           order.items.forEach(i => { if (!i.outOfStock) i.weighed = true; });
           order.status = 'ready';
           order.paymentMethod = 'חויב סופית (J5)';
+          order.invoice = buildLocalInvoice(order, finalTotal);
           state.activeTab = 'ready';
           state.readySubTab = 'ready';
-          state.expandedOrderIds[orderId] = false;
+          state.expandedOrderIds[orderId] = true;
           saveState();
           playChime('ok');
           render();
-          showToast(`הזמנה ${order.number} מוכנה וחויבה על ${formatILS(finalTotal)}`, 'success');
+          showToast(`חויב ${formatILS(finalTotal)} • הופקה חשבונית #${order.invoice.invoiceNumber}`, 'success');
+          if (window.location.protocol.startsWith('http')) {
+            fetch('/api/finalize-and-invoice', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                orderId: order.id,
+                orderNumber: order.number,
+                customerName: order.customer,
+                customerPhone: order.phone,
+                items: order.items,
+                j5AuthCode: order.j5AuthCode || '',
+                j5MaxAmount: maxHold
+              })
+            }).then(r => r.json()).then(res => {
+              if (res?.ok && res.invoice) {
+                order.invoice = res.invoice;
+                saveState();
+                render();
+              }
+            }).catch(() => {});
+          }
+        } else if (action === 'view-invoice') {
+          e.stopPropagation();
+          openInvoiceModal(orderId);
         } else if (action === 'print-sticker') {
           e.stopPropagation();
           openStickerModal(orderId);
@@ -1626,7 +2322,9 @@
           render();
         } else if (action === 'whatsapp-customer') {
           e.stopPropagation();
-          showToast(`נשלח וואטסאפ ל${order.customer}: "הזמנה ${order.number} מוכנה!"`, 'success');
+          const waUrl = buildInvoiceWhatsAppUrl(order);
+          window.open(waUrl, '_blank', 'noopener');
+          showToast(`נפתח וואטסאפ ל${order.customer} עם פירוט השקילה והחשבונית`, 'success');
         } else if (action === 'complete-delivery') {
           e.stopPropagation();
           order.status = 'completed';
@@ -1649,6 +2347,7 @@
       });
       document.getElementById('restoreAllStockBtn').addEventListener('click', () => {
         state.catalog.forEach(p => { p.inStock = true; });
+        syncStockToStorefront(null, true);
         saveState();
         renderCatalog();
         render();
@@ -1670,6 +2369,7 @@
         const prod = state.catalog.find(p => p.id === btn.dataset.toggleProd);
         if (!prod) return;
         prod.inStock = !prod.inStock;
+        syncStockToStorefront(prod, false);
         saveState();
         renderCatalog();
         render();
@@ -1776,6 +2476,7 @@
       statusModal.addEventListener('click', (e) => { if (e.target === statusModal) statusModal.classList.add('hidden'); });
       document.getElementById('setStoreOnlineBtn').addEventListener('click', () => {
         state.storeOnline = true;
+        syncStockToStorefront(null, false, true);
         statusModal.classList.add('hidden');
         saveState();
         render();
@@ -1783,15 +2484,61 @@
       });
       document.getElementById('setStorePausedBtn').addEventListener('click', () => {
         state.storeOnline = false;
+        syncStockToStorefront(null, false, false);
         statusModal.classList.add('hidden');
         saveState();
         render();
         showToast('קבלת הזמנות חדשות הושהתה זמנית', 'warn');
       });
 
+
+      // Invoice Modal & History Listeners
+      document.getElementById('closeInvoiceModalBtn').addEventListener('click', () => {
+        document.getElementById('invoiceModal').classList.add('hidden');
+      });
+      document.getElementById('invoiceModal').addEventListener('click', (e) => {
+        if (e.target.id === 'invoiceModal') document.getElementById('invoiceModal').classList.add('hidden');
+      });
+      document.getElementById('printInvoiceNowBtn').addEventListener('click', () => {
+        window.print();
+      });
+      document.getElementById('sendInvoiceWaBtn').addEventListener('click', () => {
+        const order = state.orders.find(o => o.id === currentInvoiceOrderId);
+        if (!order) return;
+        window.open(buildInvoiceWhatsAppUrl(order), '_blank', 'noopener');
+        showToast(`נפתח וואטסאפ לשליחת חשבונית #${order.invoice?.invoiceNumber || ''}`, 'success');
+      });
+
+      document.getElementById('drawerOpenInvoicesBtn').addEventListener('click', () => {
+        document.getElementById('drawerOverlay').classList.add('hidden');
+        renderInvoicesHistory();
+        document.getElementById('invoicesHistoryModal').classList.remove('hidden');
+        lucide.createIcons();
+      });
+      document.getElementById('closeInvoicesHistoryBtn').addEventListener('click', () => {
+        document.getElementById('invoicesHistoryModal').classList.add('hidden');
+      });
+      document.getElementById('invoicesHistoryModal').addEventListener('click', (e) => {
+        if (e.target.id === 'invoicesHistoryModal') document.getElementById('invoicesHistoryModal').classList.add('hidden');
+      });
+      document.getElementById('invoicesHistoryList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-open-inv-order]');
+        if (!btn) return;
+        document.getElementById('invoicesHistoryModal').classList.add('hidden');
+        openInvoiceModal(btn.dataset.openInvOrder);
+      });
+
+      // Live Storefront Bridge (localStorage + Cloud API polling)
+      window.addEventListener('storage', (e) => {
+        if (e.key === SHARED_ORDERS_KEY) ingestSharedOrders();
+      });
+
       // Init
       loadState();
+      ingestSharedOrders();
       render();
+      pollLiveOrdersApi();
+      setInterval(pollLiveOrdersApi, 8000);
     })();
   </script>
 </body>
