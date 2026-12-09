@@ -3819,34 +3819,7 @@
           ${i.note ? `<div style="font-size:12px;background:#eee;padding:2px 4px;margin-top:2px;">הערה: ${i.note}</div>` : ""}
         </div>
       `).join("");
-      win.document.write(`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>פתק קצבייה #${order.orderId}</title><style>body{font-family:Arial,sans-serif;max-width:80mm;margin:0 auto;padding:10px;color:#000;}h1{font-size:18px;margin:0 0 4px;text-align:center;}hr{border:none;border-top:2px solid #000;margin:8px 0;}</style></head><body><h1>אטליז רוני • פתק ליקוט</h1><div style="text-align:center;font-size:13px;">הזמנה <b>#${order.orderId}</b> • ${order.timestamp || ""}</div><hr><div style="font-size:13px;"><b>לקוח:</b> ${order.custName}<br><b>טלפון:</b> ${order.custPhone}<br><b>אספקה:</b> ${order.address}${order.slot ? "<br><b>חלון:</b> " + order.slot : ""}${order.notes ? "<br><b>הערות:</b> " + order.notes : ""}</div><hr>${rows}<div style="font-size:16px;font-weight:900;margin-top:10px;text-align:left;">סה״כ סופי: ${fmtPrice(order.finalTotal || order.total)}</div><script>window.onload=function(){window.print();};<\/script>
-  <script>
-    (function syncLiveStockFromKds() {
-      function applyOosMap(oosMap) {
-        if (!oosMap || typeof oosMap !== 'object' || typeof state === 'undefined') return;
-        state.outOfStock = Object.assign({}, state.outOfStock || {}, oosMap);
-        try { localStorage.setItem('atliz_roni_oos_v1', JSON.stringify(state.outOfStock)); } catch {}
-        if (typeof renderProducts === 'function') renderProducts();
-      }
-      window.addEventListener('storage', (e) => {
-        if (e.key === 'atliz_roni_oos_v1' && e.newValue) {
-          try {
-            if (typeof state !== 'undefined') {
-              state.outOfStock = JSON.parse(e.newValue) || {};
-              if (typeof renderProducts === 'function') renderProducts();
-            }
-          } catch {}
-        }
-      });
-      if (window.location.protocol.startsWith('http')) {
-        fetch('/api/products-stock')
-          .then(r => r.ok ? r.json() : null)
-          .then(data => { if (data && data.mode === 'live' && data.outOfStock) applyOosMap(data.outOfStock); })
-          .catch(() => {});
-      }
-    })();
-  </script>
-</body></html>`);
+      win.document.write(`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>פתק קצבייה #${order.orderId}</title><style>body{font-family:Arial,sans-serif;max-width:80mm;margin:0 auto;padding:10px;color:#000;}h1{font-size:18px;margin:0 0 4px;text-align:center;}hr{border:none;border-top:2px solid #000;margin:8px 0;}</style></head><body><h1>אטליז רוני • פתק ליקוט</h1><div style="text-align:center;font-size:13px;">הזמנה <b>#${order.orderId}</b> • ${order.timestamp || ""}</div><hr><div style="font-size:13px;"><b>לקוח:</b> ${order.custName}<br><b>טלפון:</b> ${order.custPhone}<br><b>אספקה:</b> ${order.address}${order.slot ? "<br><b>חלון:</b> " + order.slot : ""}${order.notes ? "<br><b>הערות:</b> " + order.notes : ""}</div><hr>${rows}<div style="font-size:16px;font-weight:900;margin-top:10px;text-align:left;">סה״כ סופי: ${fmtPrice(order.finalTotal || order.total)}</div>${"<"}script>window.onload=function(){window.print();};${"<"}/script>${"<"}/body>${"<"}/html>`);
       win.document.close();
     }
 
@@ -5730,6 +5703,33 @@
       } catch {}
     })();
 
+  </script>
+
+  <script>
+    (function syncLiveStockFromKds() {
+      function applyOosMap(oosMap) {
+        if (!oosMap || typeof oosMap !== 'object' || typeof state === 'undefined') return;
+        state.outOfStock = Object.assign({}, state.outOfStock || {}, oosMap);
+        try { localStorage.setItem('atliz_roni_oos_v1', JSON.stringify(state.outOfStock)); } catch {}
+        if (typeof renderProducts === 'function') renderProducts();
+      }
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'atliz_roni_oos_v1' && e.newValue) {
+          try {
+            if (typeof state !== 'undefined') {
+              state.outOfStock = JSON.parse(e.newValue) || {};
+              if (typeof renderProducts === 'function') renderProducts();
+            }
+          } catch {}
+        }
+      });
+      if (window.location.protocol.startsWith('http')) {
+        fetch('/api/products-stock')
+          .then(r => r.ok ? r.json() : null)
+          .then(data => { if (data && data.mode === 'live' && data.outOfStock) applyOosMap(data.outOfStock); })
+          .catch(() => {});
+      }
+    })();
   </script>
 </body>
 </html>
