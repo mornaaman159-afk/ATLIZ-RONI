@@ -138,19 +138,23 @@ export default async function handler(req, res) {
         body: JSON.stringify(itemsPayload)
       });
 
-      // Send urgent lock-screen push notification via ntfy.sh (works on Android & iPhone even when locked)
+      // Send urgent lock-screen push notification via ntfy.sh JSON API (supports UTF-8 Hebrew cleanly!)
       try {
         const ntfyTopic = process.env.NTFY_TOPIC || "atliz-roni-orders-1970";
+        const shortNum = String(orderNumber).replace("AR-", "").slice(-4);
         const itemSummary = order.items.slice(0, 3).map((i) => i.name).join(" • ");
-        await fetch(`https://ntfy.sh/${encodeURIComponent(ntfyTopic)}`, {
+        await fetch("https://ntfy.sh", {
           method: "POST",
-          headers: {
-            "Title": `הזמנה חדשה #${String(orderNumber).replace("AR-", "").slice(-4)} — אטליז רוני`,
-            "Priority": "urgent",
-            "Tags": "rotating_light,cut_of_meat",
-            "Click": "https://atlizroni.co.il/likut"
-          },
-          body: `${order.custName || "לקוח"} • ${order.items.length} פריטים • ${order.slot || (order.deliveryMode === "pickup" ? "איסוף עצמי" : "משלוח")}\n${itemSummary}`
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            topic: ntfyTopic,
+            title: `הזמנה חדשה #${shortNum} — אטליז רוני`,
+            message: `${order.custName || "לקוח"} • ${order.items.length} פריטים • ${order.slot || (order.deliveryMode === "pickup" ? "איסוף עצמי" : "משלוח")}
+${itemSummary}`,
+            priority: 5,
+            tags: ["rotating_light", "cut_of_meat"],
+            click: "https://atlizroni.co.il/likut"
+          })
         });
       } catch (pushErr) {
         console.warn("ntfy push warning:", pushErr?.message || pushErr);
