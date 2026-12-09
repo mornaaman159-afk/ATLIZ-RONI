@@ -1043,7 +1043,7 @@
         <span>•</span>
         <button type="button" data-legal="a11y" class="hover:text-goldLight transition-colors">הצהרת נגישות</button>
         <span>•</span>
-        <button type="button" id="footerStaffLikutBtn" class="text-zinc-500 hover:text-goldLight transition-colors">כניסת צוות / ליקוט</button>
+        <button type="button" id="footerStaffLikutBtn" style="display:none !important" class="hidden">כניסת צוות / ליקוט</button>
       </div>
     </div>
   </footer>
@@ -3580,7 +3580,7 @@
               productId: it.productId || it.id || "",
               name: it.name,
               cutBadge: [it.cut, it.vacuum ? "ואקום" : ""].filter(Boolean).join(" • ") || (it.unit === "kg" ? "שקילה בקצבייה" : "יחידה"),
-              pricePerKg: it.unit === "kg" ? Number(it.price || 0) : Number(it.unitTotal || it.price || 0),
+              pricePerKg: it.unit === "kg" ? Number(Number(it.unitPrice || it.price || (it.unitTotal && it.weight ? (Number(it.unitTotal) / Number(it.weight)) : 0)).toFixed(2)) : Number(Number(it.unitTotal || it.unitPrice || it.price || 0).toFixed(2)),
               orderedKg: it.unit === "kg" ? Number((Number(it.weight || 0.5) * Number(it.qty || 1)).toFixed(3)) : Number(it.qty || 1),
               actualKg: it.unit === "kg" ? Number((Number(it.weight || 0.5) * Number(it.qty || 1)).toFixed(3)) : Number(it.qty || 1),
               weighed: false,
@@ -3606,7 +3606,7 @@
           }).catch(() => {});
         }
         updatePendingOrdersBadge();
-        showToast(`🔔 התקבלה הזמנה חדשה #${orderId} — ממתינה לליקוט!`);
+        showToast(`✅ ההזמנה #${orderId} התקבלה בהצלחה! תודה שבחרת באטליז רוני 🥩`);
         renderReceipt(state.lastOrder);
         const earnedCb = Number(((state.lastOrder.total || 0) * 0.05).toFixed(0));
         if (state.useCashback) state.cashbackBalance = Math.max(0, state.cashbackBalance - (state.lastOrder.cashbackUsed || 0));
@@ -3624,39 +3624,39 @@
     function renderReceipt(order) {
       const box = document.getElementById("receiptBox");
       box.innerHTML = `
-        <div class="flex flex-wrap justify-between gap-2 pb-3 border-b border-white/10">
+        <div class="flex flex-wrap justify-between gap-2 pb-3 border-b border-gray-200">
           <div>
-            <div class="text-xs text-zinc-400">מספר הזמנה</div>
-            <div class="font-black text-goldLight text-base">${order.orderId}</div>
+            <div class="text-xs text-gray-500">מספר הזמנה</div>
+            <div class="font-black text-[#8B1E24] text-base">${order.orderId}</div>
           </div>
           <div class="text-left">
-            <div class="text-xs text-zinc-400">אישור J5 (${order.gateway} — הדגמה)</div>
-            <div class="font-mono text-emerald-400 text-xs font-bold">${order.authCode}</div>
+            <div class="text-xs text-gray-500">אישור מסגרת J5</div>
+            <div class="font-mono text-emerald-700 text-xs font-bold">${order.authCode}</div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-zinc-300 pb-3 border-b border-white/10">
-          <div><span class="text-zinc-500">לקוח:</span> ${order.custName} (${order.custPhone})</div>
-          <div><span class="text-zinc-500">תשלום:</span> ${order.methodText}</div>
-          <div class="sm:col-span-2"><span class="text-zinc-500">אספקה:</span> ${order.address} ${order.deliveryMode === "delivery" ? `• ${order.slot}` : ""}</div>
-          ${order.notes ? `<div class="sm:col-span-2"><span class="text-zinc-500">הערה:</span> ${order.notes}</div>` : ""}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-800 pb-3 border-b border-gray-200">
+          <div><span class="text-gray-500 font-semibold">לקוח:</span> ${order.custName} (${order.custPhone})</div>
+          <div><span class="text-gray-500 font-semibold">תשלום:</span> ${order.methodText}</div>
+          <div class="sm:col-span-2"><span class="text-gray-500 font-semibold">אספקה:</span> ${order.address} ${order.deliveryMode === "delivery" ? `• ${order.slot}` : ""}</div>
+          ${order.notes ? `<div class="sm:col-span-2"><span class="text-gray-500 font-semibold">הערה:</span> ${order.notes}</div>` : ""}
         </div>
 
         <div class="space-y-1.5 text-xs">
           ${order.items.map(i => `
             <div class="flex justify-between gap-2">
-              <span class="text-zinc-200">${i.qty} × ${i.name} (${i.unit === "kg" ? fmtWeight(i.weight) : i.packLabel}${i.cut ? ", " + i.cut : ""}${i.vacuum ? ", ואקום" : ""})</span>
-              <span class="font-bold text-white shrink-0 tabular-nums">${fmtPrice(i.unitTotal * i.qty)}</span>
+              <span class="text-gray-800 font-medium">${i.qty} × ${i.name} (${i.unit === "kg" ? fmtWeight(i.weight) : i.packLabel}${i.cut ? ", " + i.cut : ""}${i.vacuum ? ", ואקום" : ""})</span>
+              <span class="font-bold text-gray-900 shrink-0 tabular-nums">${fmtPrice(i.unitTotal * i.qty)}</span>
             </div>
           `).join("")}
         </div>
 
-        <div class="pt-3 border-t border-white/10 space-y-1 text-xs">
-          ${order.discount > 0 ? `<div class="flex justify-between text-emerald-400 font-bold"><span>${order.discountLabel}</span><span class="tabular-nums">-${fmtPrice(order.discount)}</span></div>` : ""}
-          <div class="flex justify-between text-zinc-400"><span>משלוח</span><span>${order.delivery === 0 ? "חינם" : fmtPrice(order.delivery)}</span></div>
+        <div class="pt-3 border-t border-gray-200 space-y-1 text-xs">
+          ${order.discount > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>${order.discountLabel}</span><span class="tabular-nums">-${fmtPrice(order.discount)}</span></div>` : ""}
+          <div class="flex justify-between text-gray-600"><span>משלוח</span><span>${order.delivery === 0 ? "חינם" : fmtPrice(order.delivery)}</span></div>
           <div class="flex justify-between font-black text-base pt-1">
-            <span class="text-white">סה״כ לתשלום</span>
-            <span class="text-goldLight tabular-nums">${fmtPrice(order.total)}</span>
+            <span class="text-gray-900">סה״כ משוער</span>
+            <span class="text-[#8B1E24] tabular-nums">${fmtPrice(order.total)}</span>
           </div>
         </div>
       `;

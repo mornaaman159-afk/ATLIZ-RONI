@@ -113,12 +113,12 @@ export default async function handler(req, res) {
       });
 
       const itemsPayload = order.items.map((item) => {
-        const unit = item.unit === "unit" ? "unit" : "kg";
+        const unit = item.unit === "kg" ? "kg" : "unit";
         const orderedKg = unit === "kg" ? Number(item.weight || 0.5) * Number(item.qty || 1) : Number(item.qty || 1);
         const pricePerKg = unit === "kg"
-          ? Number(item.price || item.pricePerKg || 0)
-          : Number(item.unitTotal || item.price || 0);
-        const cutParts = [item.cut, item.vacuum ? "ואקום" : ""].filter(Boolean);
+          ? Number(Number(item.unitPrice || item.price || item.pricePerKg || (item.unitTotal && item.weight ? (Number(item.unitTotal) / Number(item.weight)) : 0)).toFixed(2))
+          : Number(Number(item.unitTotal || item.unitPrice || item.price || 0).toFixed(2));
+        const cutParts = [unit === "unit" ? (item.packLabel || "מארז / יחידה") : item.cut, item.vacuum ? "ואקום" : ""].filter(Boolean);
         return {
           order_id: inserted.id,
           product_id: item.productId || item.id || null,
@@ -137,6 +137,24 @@ export default async function handler(req, res) {
         method: "POST",
         body: JSON.stringify(itemsPayload)
       });
+
+      // Send urgent lock-screen push notification via ntfy.sh (works on Android & iPhone even when locked)
+      try {
+        const ntfyTopic = process.env.NTFY_TOPIC || "atliz-roni-orders-1970";
+        const itemSummary = order.items.slice(0, 3).map((i) => i.name).join(" • ");
+        await fetch(`https://ntfy.sh/${encodeURIComponent(ntfyTopic)}`, {
+          method: "POST",
+          headers: {
+            "Title": `הזמנה חדשה #${String(orderNumber).replace("AR-", "").slice(-4)} — אטליז רוני`,
+            "Priority": "urgent",
+            "Tags": "rotating_light,cut_of_meat",
+            "Click": "https://atlizroni.co.il/likut"
+          },
+          body: `${order.custName || "לקוח"} • ${order.items.length} פריטים • ${order.slot || (order.deliveryMode === "pickup" ? "איסוף עצמי" : "משלוח")}\n${itemSummary}`
+        });
+      } catch (pushErr) {
+        console.warn("ntfy push warning:", pushErr?.message || pushErr);
+      }
 
       return res.status(200).json({ ok: true, mode: "live", orderId: inserted.id, orderNumber, j5MaxAmount });
     } catch (err) {

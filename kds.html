@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="אטליז רוני" />
   <meta name="theme-color" content="#FFFFFF" />
   <title>אטליז רוני — ניהול הזמנות, ליקוט ומלאי</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/images/icon-192.png" />
+  <link rel="apple-touch-icon" href="/images/icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -1914,6 +1917,7 @@
         let itemsHtml = '';
         if (isExpanded) {
           const rows = order.items.map(item => {
+            const isUnit = item.unit === 'unit' || item.unit === 'pack' || (item.cutBadge && (item.cutBadge.includes('יחידה') || item.cutBadge.includes('מארז') || item.cutBadge.includes('יח׳')));
             const lineTotal = item.outOfStock ? 0 : item.actualKg * item.pricePerKg;
             const isPicking = order.status === 'picking';
             const badgeStyle = item.isSteak
@@ -1936,7 +1940,7 @@
                         ${item.cutBadge}
                       </span>
                       <span class="text-[12px] text-[#6B7280] font-medium">
-                        (${item.pricePerKg} ₪/ק״ג)
+                        (${item.pricePerKg} ${isUnit ? '₪/יח׳' : '₪/ק״ג'})
                       </span>
                     </div>
                   </div>
@@ -1945,11 +1949,11 @@
                     ${isPicking ? `
                       <button data-action="open-weigh" data-order-id="${order.id}" data-item-id="${item.id}" type="button" class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-extrabold text-[13px] border transition ${item.outOfStock ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]' : (item.weighed ? 'bg-[#F0FDF4] border-[#86EFAC] text-[#15803D]' : 'bg-[#E8F7FE] border-[#7DD3FC] text-[#0369A1]')}">
                         <i data-lucide="scale" class="w-3.5 h-3.5"></i>
-                        <span dir="ltr">${item.outOfStock ? '0.000' : formatKg(item.actualKg)}</span>
-                        <span>ק״ג</span>
+                        <span dir="ltr">${item.outOfStock ? (isUnit ? '0' : '0.000') : (isUnit ? Math.round(item.actualKg) : formatKg(item.actualKg))}</span>
+                        <span>${isUnit ? 'יח׳' : 'ק״ג'}</span>
                       </button>
                     ` : `
-                      <p class="text-[12px] text-[#6B7280] font-semibold" dir="ltr">${item.outOfStock ? 'הוסר' : formatKg(item.actualKg) + ' ק״ג'}</p>
+                      <p class="text-[12px] text-[#6B7280] font-semibold" dir="ltr">${item.outOfStock ? 'הוסר' : (isUnit ? Math.round(item.actualKg) + ' יח׳' : formatKg(item.actualKg) + ' ק״ג')}</p>
                     `}
                   </div>
                 </div>

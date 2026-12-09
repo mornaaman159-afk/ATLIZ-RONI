@@ -1,15 +1,26 @@
 {
   "name": "אטליז רוני — ניהול הזמנות וליקוט",
-  "short_name": "אטליז רוני KDS",
-  "start_url": "/kds.html",
+  "short_name": "אטליז רוני",
+  "start_url": "/likut",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F3F5F7",
-  "theme_color": "#14171A",
+  "background_color": "#FFFFFF",
+  "theme_color": "#8B1E24",
   "dir": "rtl",
   "lang": "he",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
