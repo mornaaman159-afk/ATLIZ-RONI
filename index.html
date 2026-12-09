@@ -217,11 +217,11 @@
   <header class="sticky top-0 z-40 bg-obsidian/85  border-b border-white/[0.08]">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
       <!-- Official Atliz Roni Logo -->
-      <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
-        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-gold/65 shadow-[0_0_22px_rgba(216,177,98,0.28)] bg-obsidian shrink-0"><img src="/images/prod_sticker.jpg" alt="לוגו אטליז רוני מאז 1970" class="w-full h-full object-cover scale-110" /></div>
-        <div>
-          <div class="font-display font-black text-lg sm:text-xl leading-none tracking-wide text-white group-hover:text-goldLight transition-colors">אטליז רוני</div>
-          <div class="text-[10px] tracking-[0.14em] text-gold/90 font-semibold mt-0.5">מאז 1970 • גבעתיים</div>
+      <a href="#top" class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink group">
+        <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-gold/65 shadow-[0_0_22px_rgba(216,177,98,0.28)] bg-obsidian shrink-0"><img src="/images/prod_sticker.jpg" alt="לוגו אטליז רוני מאז 1970" class="w-full h-full object-cover scale-110" /></div>
+        <div class="min-w-0">
+          <div class="font-display font-black text-base sm:text-xl leading-none tracking-wide text-white group-hover:text-goldLight transition-colors truncate">אטליז רוני</div>
+          <div class="text-[9px] sm:text-[10px] tracking-[0.08em] sm:tracking-[0.14em] text-gold/90 font-semibold mt-0.5 truncate">מאז 1970 • גבעתיים</div>
         </div>
       </a>
 
@@ -250,12 +250,12 @@
         <button id="openPwaModalBtn" type="button" title="התקן כאפליקציה" class="hidden sm:flex w-9 h-9 rounded-full bg-white/[0.04] hover:bg-white/10 border border-white/10 items-center justify-center text-zinc-300 hover:text-goldLight transition-colors">
           <i data-lucide="smartphone" class="w-4 h-4"></i>
         </button>
-        <button id="openGatewaySettingsBtn" type="button" title="מסך ליקוט לקצבייה" class="hidden relative items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold/15 hover:bg-gold/25 border border-gold/50 text-goldLight text-xs font-extrabold transition-colors">
+        <button id="openGatewaySettingsBtn" type="button" title="מסך ליקוט לקצבייה" style="display:none !important" class="hidden relative items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold/15 hover:bg-gold/25 border border-gold/50 text-goldLight text-xs font-extrabold transition-colors">
           <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
           <span>ליקוט</span>
           <span id="adminPendingBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black items-center justify-center shadow animate-bounce">0</span>
         </button>
-        <button id="openCartBtn" type="button" class="relative inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full bg-butcherRed hover:bg-butcherRedHover border border-gold/30 text-white font-bold text-xs sm:text-sm shadow-[0_6px_24px_rgba(158,22,32,0.45)] transition-all">
+        <button id="openCartBtn" type="button" class="relative inline-flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-butcherRed hover:bg-butcherRedHover border border-gold/30 text-white font-bold text-xs sm:text-sm whitespace-nowrap shrink-0 shadow-[0_6px_24px_rgba(158,22,32,0.45)] transition-all">
           <i data-lucide="shopping-bag" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-goldLight"></i>
           <span id="headerCartTotal" class="tabular-nums">0.00 ₪</span>
           <span id="headerCartCount" class="inline-flex items-center justify-center min-w-[18px] h-[18px] sm:min-w-[20px] sm:h-[20px] px-1 rounded-full bg-black/50 text-goldLight text-[10px] sm:text-[11px] font-black">0</span>
@@ -1061,12 +1061,11 @@
   <!-- Butcher Customizer Modal (Wolt-Style Mobile Bottom Sheet) -->
   <div id="customizerModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85">
     <div id="customizerSheet" class="bg-surface border-t sm:border border-gold/30 rounded-t-3xl sm:rounded-3xl max-w-lg w-full flex flex-col overflow-hidden shadow-2xl">
-      <!-- Compact Top Media Header (Always compact so weight & cut stay above the fold) -->
-      <div class="relative h-32 sm:h-44 shrink-0 overflow-hidden bg-obsidian">
-        <img id="modalProductImg" src="" alt="" decoding="async" class="w-full h-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/35 to-black/35"></div>
+      <!-- Clean Studio Media Header (Full product visible with object-contain, zero crop, zero dark fog) -->
+      <div class="relative h-48 sm:h-56 shrink-0 overflow-hidden bg-white border-b border-white/10 flex items-center justify-center">
+        <img id="modalProductImg" src="" alt="" decoding="async" class="w-full h-full object-contain p-3 sm:p-4" />
         <!-- Mobile Drag Handle -->
-        <div class="sm:hidden absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-white/40 pointer-events-none"></div>
+        <div class="sm:hidden absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-black/20 pointer-events-none"></div>
         <button id="closeCustomizerBtn" type="button" aria-label="סגור" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-black/80 hover:bg-black text-white border border-white/15 flex items-center justify-center transition-colors">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -5511,13 +5510,9 @@
     function syncStaffHeaderBtn() {
       const btn = document.getElementById("openGatewaySettingsBtn");
       if (!btn) return;
-      if (isStaffDevice()) {
-        btn.classList.remove("hidden");
-        btn.classList.add("inline-flex");
-      } else {
-        btn.classList.add("hidden");
-        btn.classList.remove("inline-flex");
-      }
+      btn.classList.add("hidden");
+      btn.classList.remove("inline-flex");
+      btn.style.display = "none";
     }
 
     function applyPanelMode(mode) {
