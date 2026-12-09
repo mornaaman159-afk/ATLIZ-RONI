@@ -956,164 +956,7 @@
         {"id": "mr34", "name": "חטיפי אסאדו ארגנטינאי לתנור | מתובל טרי", "category": "מתובלים, שווארמה ולהקפצה", "pricePerKg": 157.9, "unit": "kg", "inStock": true}
       ];
 
-      const INITIAL_ORDERS = [
-  {
-    "id": "ord-492",
-    "number": "#492",
-    "customer": "מיכל ל.",
-    "phone": "054-7218830",
-    "address": "כצנלסון 84, דירה 6, גבעתיים",
-    "deliveryType": "delivery",
-    "deliveryLabel": "משלוח אטליז",
-    "deliveryWindow": "חלוקה 17:00–20:00",
-    "paymentMethod": "אשראי 3DS • J5 (+20%)",
-    "status": "new",
-    "notes": "בבקשה לארוז כל נתח בנפרד בוואקום",
-    "items": [
-      {
-        "id": "i1",
-        "productId": "s1",
-        "name": "סטייק אנטריקוט טרי",
-        "cutBadge": "2 סטייקים • 500 גרם",
-        "isSteak": true,
-        "pricePerKg": 323.9,
-        "orderedKg": 0.5,
-        "actualKg": 0.5,
-        "weighed": false,
-        "outOfStock": false
-      },
-      {
-        "id": "i2",
-        "productId": "c1",
-        "name": "בקר טחון טרי",
-        "cutBadge": "טחון גס פעם אחת",
-        "isSteak": false,
-        "pricePerKg": 103.9,
-        "orderedKg": 1.0,
-        "actualKg": 1.0,
-        "weighed": false,
-        "outOfStock": false
-      }
-    ]
-  },
-  {
-    "id": "ord-491",
-    "number": "#491",
-    "customer": "יוסי כ.",
-    "phone": "052-3910445",
-    "address": "איסוף עצמי מהדלפק",
-    "deliveryType": "pickup",
-    "deliveryLabel": "איסוף עצמי",
-    "deliveryWindow": "איסוף 14:00–17:00",
-    "paymentMethod": "Apple Pay • J5 (+20%)",
-    "status": "picking",
-    "notes": "מגיע עם הרכב, אתקשר כשאני בחוץ",
-    "items": [
-      {
-        "id": "i4",
-        "productId": "s1",
-        "name": "סטייק אנטריקוט טרי",
-        "cutBadge": "סטייק 1 • 300 גרם",
-        "isSteak": true,
-        "pricePerKg": 323.9,
-        "orderedKg": 0.3,
-        "actualKg": 0.315,
-        "weighed": true,
-        "outOfStock": false
-      },
-      {
-        "id": "i5",
-        "productId": "s14",
-        "name": "סטייק סינטה אנגוס טרי",
-        "cutBadge": "2 סטייקים • 500 גרם",
-        "isSteak": true,
-        "pricePerKg": 279.9,
-        "orderedKg": 0.5,
-        "actualKg": 0.5,
-        "weighed": false,
-        "outOfStock": false
-      }
-    ]
-  },
-  {
-    "id": "ord-489",
-    "number": "#489",
-    "customer": "ארז ד.",
-    "phone": "050-6881209",
-    "address": "ויצמן 22, גבעתיים",
-    "deliveryType": "delivery",
-    "deliveryLabel": "משלוח אטליז",
-    "deliveryWindow": "חלוקה 17:00–20:00",
-    "paymentMethod": "חויב סופית (J5)",
-    "status": "ready",
-    "notes": "קוד לבניין 1234*",
-    "items": [
-      {
-        "id": "i6",
-        "productId": "s9",
-        "name": "מדליוני פילה בקר טרי",
-        "cutBadge": "3 סטייקים • 900 גרם",
-        "isSteak": true,
-        "pricePerKg": 439.9,
-        "orderedKg": 0.9,
-        "actualKg": 0.935,
-        "weighed": true,
-        "outOfStock": false
-      },
-      {
-        "id": "i7",
-        "productId": "p10",
-        "name": "שוקיים | 10–12 יחידות | נקי",
-        "cutBadge": "בלי עור",
-        "isSteak": false,
-        "pricePerKg": 58.9,
-        "orderedKg": 2.0,
-        "actualKg": 2.045,
-        "weighed": true,
-        "outOfStock": false
-      }
-    ]
-  },
-  {
-    "id": "ord-487",
-    "number": "#487",
-    "customer": "דנה ש.",
-    "phone": "053-4429180",
-    "address": "שינקין 41, גבעתיים",
-    "deliveryType": "delivery",
-    "deliveryLabel": "משלוח אטליז",
-    "deliveryWindow": "חלוקה 14:00–17:00",
-    "paymentMethod": "Bit • חויב",
-    "status": "delivery",
-    "notes": "להשאיר ליד הדלת ולשלוח הודעה",
-    "items": [
-      {
-        "id": "i8",
-        "productId": "p5",
-        "name": "חזה עוף שלם נקי",
-        "cutBadge": "פרוס לשניצלים",
-        "isSteak": false,
-        "pricePerKg": 86.9,
-        "orderedKg": 1.5,
-        "actualKg": 1.525,
-        "weighed": true,
-        "outOfStock": false
-      },
-      {
-        "id": "i9",
-        "productId": "p2",
-        "name": "סטייק פרגית טרי",
-        "cutBadge": "חתוך לקוביות לשיפודים",
-        "isSteak": false,
-        "pricePerKg": 129.9,
-        "orderedKg": 1.0,
-        "actualKg": 1.03,
-        "weighed": true,
-        "outOfStock": false
-      }
-    ]
-  }
-];
+      const INITIAL_ORDERS = [];
 
       const SAMPLE_INCOMING_POOL = [
   {
@@ -1207,7 +1050,10 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.orders) && Array.isArray(parsed.catalog)) {
+              const FAKE_IDS = new Set(['ord-492', 'ord-491', 'ord-490', 'ord-489', 'ord-488', 'ord-487', 'ord-486']);
+              parsed.orders = parsed.orders.filter(o => o && !FAKE_IDS.has(o.id) && !String(o.id || '').startsWith('ord-'));
               state = Object.assign(state, parsed);
+              saveState();
               return;
             }
           }
@@ -2554,14 +2400,6 @@
         if (e.key === SHARED_ORDERS_KEY) ingestSharedOrders();
       });
 
-      // Init
-      loadState();
-      ingestSharedOrders();
-      render();
-      pollLiveOrdersApi();
-      setInterval(pollLiveOrdersApi, 8000);
-    })();
-  
     // 2-Step Reject Order Confirmation ("אתה בטוח?" -> "100%?")
     let pendingRejectOrder = null;
     let rejectStep = 1;
@@ -2614,6 +2452,15 @@
       }
     });
 
+
+      // Init
+      loadState();
+      ingestSharedOrders();
+      render();
+      pollLiveOrdersApi();
+      setInterval(pollLiveOrdersApi, 8000);
+    })();
+  
   </script>
 </body>
 </html>
