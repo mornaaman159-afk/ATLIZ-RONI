@@ -639,6 +639,26 @@
 
   </div>
 
+  
+  <!-- 2-Step Reject Order Confirmation Modal ("אתה בטוח?" -> "100%?") -->
+  <div id="rejectConfirmModal" class="hidden fixed inset-0 z-[90] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-red-100 text-center space-y-4">
+      <div id="rejectModalIcon" class="w-14 h-14 mx-auto rounded-full bg-red-50 text-red-600 flex items-center justify-center text-2xl font-black">⚠️</div>
+      <div class="space-y-1.5">
+        <h3 id="rejectModalTitle" class="text-xl font-black text-[#202125]">אתה בטוח?</h3>
+        <p id="rejectModalDesc" class="text-sm text-[#4B5563] font-medium leading-relaxed"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="rejectCancelBtn" type="button" class="py-3 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#374151] font-extrabold text-sm transition">
+          לא, ביטול
+        </button>
+        <button id="rejectConfirmBtn" type="button" class="py-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-extrabold text-sm transition shadow-sm">
+          כן, אני בטוח
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEY = 'atliz_roni_kds_wolt_v6';
@@ -2589,30 +2609,11 @@
         fetch('/api/orders', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orderId: rejectedOrder.id, status: 'rejected' })
+          body: JSON.stringify({ orderId: rejectedOrder.id, status: 'cancelled' })
         }).catch(() => {});
       }
     });
 
   </script>
-
-  <!-- 2-Step Reject Order Confirmation Modal ("אתה בטוח?" -> "100%?") -->
-  <div id="rejectConfirmModal" class="hidden fixed inset-0 z-[90] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-red-100 text-center space-y-4">
-      <div id="rejectModalIcon" class="w-14 h-14 mx-auto rounded-full bg-red-50 text-red-600 flex items-center justify-center text-2xl font-black">⚠️</div>
-      <div class="space-y-1.5">
-        <h3 id="rejectModalTitle" class="text-xl font-black text-[#202125]">אתה בטוח?</h3>
-        <p id="rejectModalDesc" class="text-sm text-[#4B5563] font-medium leading-relaxed"></p>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="rejectCancelBtn" type="button" class="py-3 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#374151] font-extrabold text-sm transition">
-          לא, ביטול
-        </button>
-        <button id="rejectConfirmBtn" type="button" class="py-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-extrabold text-sm transition shadow-sm">
-          כן, אני בטוח
-        </button>
-      </div>
-    </div>
-  </div>
 </body>
 </html>

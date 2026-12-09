@@ -61,7 +61,7 @@ export default async function handler(req, res) {
     try {
       const orders = await sbFetch(
         sb,
-        "orders?select=*,order_items(*),invoices(*)&order=created_at.desc&limit=50"
+        "orders?select=*,order_items(*)&order=created_at.desc&limit=50"
       );
       return res.status(200).json({ ok: true, mode: "live", orders });
     } catch (err) {
@@ -79,13 +79,36 @@ export default async function handler(req, res) {
     const j5MaxAmount = Number(order.j5MaxLimit || calcJ5MaxAmount(order.items, order.delivery, order.discount));
     const orderNumber = order.orderId || `AR-${Math.floor(100000 + Math.random() * 900000)}`;
 
+    // 1. ALWAYS send urgent lock-screen push notification via ntfy.sh FIRST!
+    let ntfySent = false;
+    try {
+      const ntfyTopic = process.env.NTFY_TOPIC || "atliz-roni-orders-1970";
+      const shortNum = String(orderNumber).replace("AR-", "").slice(-4);
+      const itemSummary = order.items.slice(0, 3).map((i) => i.name).join(" • ");
+      const ntfyRes = await fetch("https://ntfy.sh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic: ntfyTopic,
+          title: `הזמנה חדשה #${shortNum} — אטליז רוני`,
+          message: `${order.custName || "לקוח"} • ${order.items.length} פריטים • ${order.slot || (order.deliveryMode === "pickup" ? "איסוף עצמי" : "משלוח")}\n${itemSummary}`,
+          priority: 5,
+          tags: ["rotating_light", "cut_of_meat"],
+          click: "https://atlizroni.co.il/likut"
+        })
+      });
+      ntfySent = ntfyRes.ok;
+    } catch (pushErr) {
+      console.warn("ntfy push warning:", pushErr?.message || pushErr);
+    }
+
     if (!sb) {
       return res.status(200).json({
         ok: true,
         mode: "local_demo",
         orderNumber,
         j5MaxAmount,
-        message: "Order accepted in local demo mode (set SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY for cloud DB sync)"
+        ntfySent
       });
     }
 
@@ -96,19 +119,14 @@ export default async function handler(req, res) {
           order_number: orderNumber,
           customer_name: order.custName || "לקוח אתר",
           customer_phone: order.custPhone || "",
-          customer_email: order.custEmail || null,
           delivery_type: order.deliveryMode === "pickup" ? "pickup" : "delivery",
           delivery_window: order.slot || (order.deliveryMode === "pickup" ? "איסוף עצמי" : "חלוקה 14:00–17:00"),
           address: order.address || "איסוף עצמי — כצנלסון 139, גבעתיים",
           notes: order.notes || "",
           status: "new",
-          payment_provider: order.paymentProvider || process.env.PAYMENT_PROVIDER || "grow",
           payment_method: order.methodText || "אשראי • J5",
           j5_auth_code: order.authCode || `J5-${Math.floor(10000 + Math.random() * 90000)}`,
-          j5_max_amount: j5MaxAmount,
-          delivery_fee: Number(order.delivery || 0),
-          discount_amount: Number(order.discount || 0),
-          three_ds_verified: true
+          j5_max_amount: j5MaxAmount
         })
       });
 
@@ -118,12 +136,11 @@ export default async function handler(req, res) {
         const pricePerKg = unit === "kg"
           ? Number(Number(item.unitPrice || item.price || item.pricePerKg || (item.unitTotal && item.weight ? (Number(item.unitTotal) / Number(item.weight)) : 0)).toFixed(2))
           : Number(Number(item.unitTotal || item.unitPrice || item.price || 0).toFixed(2));
-        const cutParts = [unit === "unit" ? (item.packLabel || "מארז / יחידה") : item.cut, item.vacuum ? "ואקום" : ""].filter(Boolean);
+        const cutParts = [unit === "unit" ? (item.packLabel ? `מארז (${item.packLabel})` : "יחידה") : item.cut, item.vacuum ? "ואקום" : ""].filter(Boolean);
         return {
           order_id: inserted.id,
-          product_id: item.productId || item.id || null,
+          product_id: null,
           name: item.name,
-          unit,
           cut_badge: cutParts.join(" • ") || (unit === "kg" ? "שקילה בקצבייה" : "יחידה"),
           price_per_kg: pricePerKg,
           ordered_kg: Number(orderedKg.toFixed(3)),
@@ -138,31 +155,9 @@ export default async function handler(req, res) {
         body: JSON.stringify(itemsPayload)
       });
 
-      // Send urgent lock-screen push notification via ntfy.sh JSON API (supports UTF-8 Hebrew cleanly!)
-      try {
-        const ntfyTopic = process.env.NTFY_TOPIC || "atliz-roni-orders-1970";
-        const shortNum = String(orderNumber).replace("AR-", "").slice(-4);
-        const itemSummary = order.items.slice(0, 3).map((i) => i.name).join(" • ");
-        await fetch("https://ntfy.sh", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            topic: ntfyTopic,
-            title: `הזמנה חדשה #${shortNum} — אטליז רוני`,
-            message: `${order.custName || "לקוח"} • ${order.items.length} פריטים • ${order.slot || (order.deliveryMode === "pickup" ? "איסוף עצמי" : "משלוח")}
-${itemSummary}`,
-            priority: 5,
-            tags: ["rotating_light", "cut_of_meat"],
-            click: "https://atlizroni.co.il/likut"
-          })
-        });
-      } catch (pushErr) {
-        console.warn("ntfy push warning:", pushErr?.message || pushErr);
-      }
-
-      return res.status(200).json({ ok: true, mode: "live", orderId: inserted.id, orderNumber, j5MaxAmount });
+      return res.status(200).json({ ok: true, mode: "live", orderId: inserted.id, orderNumber, j5MaxAmount, ntfySent });
     } catch (err) {
-      return res.status(500).json({ ok: false, error: err.message });
+      return res.status(500).json({ ok: false, error: err.message, ntfySent });
     }
   }
 
